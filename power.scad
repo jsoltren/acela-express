@@ -206,7 +206,7 @@ module roof_cut() {                                           // what the fairin
 }
 module box_2d() scale(s(1)) polygon([[-55,140],[-54.5,146],[-34,171],[-33,H],[33,H],[34,171],[54.5,146],[55,140]]);
 module cooling() difference() {
-  along(box_x) box_2d();
+  intersection() { along(box_x) box_2d(); along(box_x) above_2d(); }                                 // not below the ceiling, or it starts in midair there
   for (k=[-1,1]) side(k) for (i=[0:7]) along([box_x[0]+3,box_x[1]-3]) translate([s(37)+i*.72,s(167.5)-i*.72*1.22]) rotate(-50.7) translate([-.2,-.35]) square([.42,1.5]);
   for (x=[box_x[0]+66:67:box_x[1]-10]) translate([s(x)-.2,-s(33),s(H)-.3]) cube([.4,s(66),1]);
   translate([s(box_x[0])-1,-.3,s(H)-.3]) cube([s(box_x[1]-box_x[0])+2,.6,1]);
@@ -297,12 +297,13 @@ module rim() difference() {                                   // around the rear
 op_f = [-76.8, 71.2];  op_r = [-74.8, 75.2];                   // openings for the trucks, at the top of the skirt; they widen toward the bottom   [D]
 module truck_opening_2d(i) let(t=trucks[i], o=i==0?op_f:op_r) polygon([[t+o[0],60],[t+o[0],z_sill],[t+o[0]-21,20],[t+o[0]-21,-5],[t+o[1]+14,-5],[t+o[1]+14,20],[t+o[1],z_sill],[t+o[1],60]]*s(1));
 module below(zt=s(z_sill)-gap_sk) intersection() { skinned(); inch([x_seam+.9,Lp], [-80,80], [20.5,60]); translate([0,-50,0]) cube([400,100,zt]); }
-module bevel() for (i=[0:2]) translate([0,0,s(z_sill)-gap_sk-.36+i*.12]) linear_extrude(.13) difference() { square([800,100], center=true); plan(-wall+.06+i*.12); }
+module bevel() for (i=[0:4]) translate([0,0,s(z_sill)-gap_sk-.6+i*.12]) linear_extrude(.13) difference() { square([800,100], center=true); difference() { plan(-wall+.06+i*.11); translate([-5,-50]) square([5+s(x_seam)+.06+i*.11,100]); } }      // the skirts start on the collar: no line of the first layer hangs outside of it
 module skirts() difference() {
   union() {
     difference() { below(); difference() { skinned(wall-.1); inch([x_seam,126], [-80,80], [0,60]); }  inch([126,Lp+9], [-40,40], [0,60]); bevel(); }
     intersection() { skinned(); inch([x_seam+.9,122], [-80,80], [8,z_sill-1]); }                     // the belly
     collar();
+    intersection() { translate([0,0,s(z_sill)-1]) linear_extrude(z_cb-s(z_sill)+1.1) plan(clr);  inch([x_seam,126], [-80,80], [0,100]); }      // solid up to the floor: turned over, nothing to bridge
   }
   both_sides() for (i=[0,1]) truck_opening_2d(i);
   difference() {

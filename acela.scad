@@ -410,7 +410,7 @@ module coach_face() { za=wheel_d/2;
   mx() translate([xa+2.6,y_fr[1]-.2,0]) { cylinder(d=1.3, h=z_piv, $fn=24); translate([0,0,0]) cylinder(d=1.3, h=1, $fn=24); }
   mx() translate([9.0,y_fr[1]-e,4.4]) cube([1.0,.55,z_piv-4.4]);
   for (i=[-1,1]) translate([0,y_fr[1]+.1,5.1+i*0]) rotate([0,90,0]) cylinder(d=1.5, h=15, center=true, $fn=32);                          // damper along the frame
-  translate([0,y_air,4.6]) cylinder(d=4.0, h=2.2);  translate([0,y_air,6.4]) cylinder(d1=4.4, d2=5.8, h=.9);  translate([0,y_air,7.3-e]) cylinder(d=5.8, h=1.2);  translate([0,y_air,8.5-2*e]) cylinder(d1=5.8, d2=5.0, h=z_piv-8.5+2*e);      // air spring
+  translate([0,y_air,0]) rotate_extrude($fn=48) polygon([[0,4.6],[2,4.6],[2,6.2],[2.9,7.1],[2.9,8.5],[2.5,z_piv],[0,z_piv]]);      // air spring: in one piece, or Bambu Studio fails on a sliver between its steps
 }
 module truck(jd=journal_d, grip=clip_grip, land=.25) truck_core(z_piv, wheel_d, xa, jd, grip, land) {
   coach_frame_2d();

@@ -1,5 +1,216 @@
-# Amtrak Acela Express, HO scale
+# Amtrak Acela Express, HO scale (1:87.1)
 
-A printable model of the Acela Express as delivered around 2000 to 2002: two power cars and six coaches, HO 1:87.1, for a Bambu X1C with a 0.4 mm nozzle.
+![An eight-car Acela Express of the early 2000s, seen from the front](docs/train.jpg)
 
-**Work in progress.** The models build and pass all of their own checks (`python3 tools/build.py`), but nothing has been printed yet. Plates, pictures, and research notes follow.
+The first Acela Express as delivered, 2000 to about 2002: two power cars and six coaches, as on the real train. The whole set is 2.32 m (7' 7") long.
+
+| Place in the train | Car | Source | Print |
+|---|---|---|---|
+| 1 and 8 | Power car | `power.scad` | 2 |
+| 2 | First class, 44 seats | `acela.scad` | 1 |
+| 3, 4, 6 | Business class, 65 seats | `acela.scad` | 3 |
+| 5 | Cafe car | `acela.scad` | 1 |
+| 7 | End Business class, 65 seats | `acela.scad` | 1 |
+
+- **Couplers:** bars for sets that stay together, and couplers that come apart by lifting a car, each in three lengths for wide or tight curves.
+- **Pantographs:** one lowered, one raised. They plug onto the roof, and either fits either place.
+- **The nose is sealed.** Its hatch is only engraved.
+- **Decals** for all eight cars of one real train, Trainset 13.
+
+Made for a Bambu X1C in PLA, with the standard **0.4 mm nozzle for every part**. **Nothing here has been test-printed yet.** It passes the software checks under "Rebuilding," and the screws, axle clips, and wheels are those of the M3 and Amfleet below.
+Print one truck, one set of wheels, and one pair of couplers first.
+
+![The front of power car 2033](docs/nose.jpg)
+
+![Both sides of the power car and of all four types of coach](docs/cars.jpg)
+
+## Family photo
+![NYC Subway R46, LIRR M3, Amfleet I, and Acela Express on four tracks](docs/family.jpg)
+
+Four trains of the Northeast, all in HO and all made the same way, as they looked around 2001. From the left:
+- [**NYC Subway R46**](https://github.com/jsoltren/nyc_subway_r46)
+- [**Long Island Rail Road and Metro-North M3**](https://github.com/jsoltren/lirr_mnr_m3)
+- [**Amtrak Amfleet**](https://github.com/jsoltren/amfleet), in Acela Regional paint
+- **Acela Express**, this one
+
+None of the others is needed to build this one.
+
+## Parts
+
+| File in `stl/` | Qty | What it is | Size (mm) |
+|---|---|---|---|
+| **Each coach** | | | |
+| `shell_first`, `shell_business`, `shell_cafe`, or `shell_end` | 1 | body with its ceiling and luggage bins built in, open windows | 303 long; 239 x 239 on the bed |
+| `interior_..._front`, `interior_..._rear` | 1 each | the two halves of the interior for the same type | 133 to 163 x 29 |
+| `chassis` | 1 | floor, skirts, underfloor boxes. **The same for all four types** | 235 x 235 on the bed |
+| `truck` | 2 | coach truck in one piece | 42 x 31 |
+| `wheels_hollow` | 2 | 4 wheels, 36 in, and 2 hollow axles, to screw together | |
+| **Each power car** | | | |
+| `shell_power` | 1 | body from the cab to the rear, with roof equipment | 181 x 181 on the bed |
+| `nose` | 1 | nose cone, glued on in front of the cab | 32 x 30 x 19 |
+| `chassis_power` | 1 | floor, skirts, pilot | 180 x 180 on the bed |
+| `interior_power` | 1 | cab with desk and seats, machinery room | 174 x 174 on the bed |
+| `truck_power` | 2 | power truck in one piece | 40 x 29 |
+| `wheels_power_hollow` | 2 | 4 wheels, 40 in, with brake discs, and 2 hollow axles | |
+| `pantograph_down` | 1 or 2 | lowered pantograph, one piece | 23 x 22 |
+| `pantograph_up` | 0 or 1 | raised pantograph, three pieces that plug together | 45 x 27 |
+| **Couplers, for each joint** | | | |
+| `coupler_bar_5`, `_8`, or `_11` | 1 | bar for cars that stay together | 25, 28, 31 long |
+| `coupler_hook_5`, `_8`, or `_11` | 1 | or a pair of halves that come apart | |
+| **Instead of the above** | | | |
+| `wheels`, `wheels_power` | | solid axles, to glue instead of screw | |
+| `truck_metal`, `truck_power_metal` | | trucks with smaller bearings, for bought metal wheelsets | |
+| `wheels_metal` | | not wheels, but sleeves to put bought wheelsets in the regular trucks | |
+| `assembled_...` | | a whole car fused into one solid, to look at and share | |
+
+Also needed: **M2 x 6 self-tapping screws** with 5 mm pan heads, 14 for each car (4 for the shell, 2 for the trucks, 8 for the wheels) and 2 for each coupler: 126 for the train. Glue for the interiors and noses, and clear sheet for the windows.
+
+![Exploded view of the power car: nose, shell, pantographs, interior, chassis, trucks](docs/power.jpg)
+
+![Exploded view of a Business class car](docs/coach.jpg)
+
+The pictures are computer renderings of the STLs, painted, with the decals on and clear sheet in the windows.
+
+## Printing
+`plates/Acela_plates.3mf` is a Bambu Studio project with everything placed and set up.
+
+| Plate | Times to print for the train | Time, each | Plastic, each |
+|---|---|---|---|
+| 1, power car: everything for one | **2** | 8.4 h | 137 g |
+| 2, Business class body and interior | **3** | 7.2 h | 107 g |
+| 3, End Business class body and interior | **1** | 7.3 h | 109 g |
+| 4, First class body and interior | **1** | 7.1 h | 108 g |
+| 5, Cafe car body and interior | **1** | 6.4 h | 102 g |
+| 6, coach chassis, trucks, wheels, couplers | **6** | 2.6 h | 46 g |
+
+**The whole train is 14 plates, about 75 hours, and 1.2 kg of plastic,** by Bambu Studio's estimate.
+
+![First layer of the power car's plate, from the sliced file](docs/plate.png)
+
+1. Open it with Bambu Studio 2.9.2 or later, as a project, not "import geometry only." Do not use auto-arrange or auto-orient.
+2. Check the plate type. It is set to **Smooth PEI Plate / High Temp Plate** with the bed at 65 °C, for a Garolite (G10) plate; let it warm up for 10 minutes. For another plate, choose it from the list, and for smooth PEI itself put the bed back to 55 °C.
+3. Slice, look at the preview, and print.
+
+- **These plates slice without warnings but have not been printed yet.** One failed part can spoil a whole plate, so print a truck, a set of wheels, and a pair of couplers by themselves first.
+- **Colors:** the coach bodies are silver, the chassis plate dark gray. On the power car's plate everything has one color.
+- Set in it, for the 0.4 mm nozzle: "0.12mm Fine" and Arachne walls for everything, 3 walls for the shells; outer brims for the chassis, interiors, axles, nose, and pantographs, outer and inner for the shells.
+- **Supports: a single line down the middle of the shell's ceiling,** 6 mm wide, and a little under its four screw blocks. The type is "tree (manual)," which supports only what is marked. Do not change it to "tree (auto)."
+  Scrape the screw blocks flat afterwards, because the chassis seats there.
+- To print a part by itself, delete everything else from its plate. Print every part the way its STL lies.
+- If the axles fall out of the trucks, raise `clip_grip` in `shared.scad` by 0.04 at a time; if they are hard to push in, lower it.
+- `python3 plates/make_plates.py` rebuilds the project from the STLs. It needs NumPy, and stops if parts come too close to each other or to the edge.
+
+## Couplers
+![Bars in three lengths, a coupled pair of detachable couplers, and a pair apart](docs/couplers.jpg)
+
+| | For | How |
+|---|---|---|
+| `coupler_bar` | sets that stay together, like the draw bars of the real train | one bar between two cars, a screw at each end |
+| `coupler_hook` | places where you want to take the train apart | half a bar on each car. Lift one car to separate them, lower it to couple |
+
+Both halves of a `coupler_hook` are the same, so any car goes with any other, either way around. A good start is bars within pairs of coaches and hooks between the pairs and at the power cars.
+
+**Choose the length by your tightest curve.** The number is the gap between the cars in mm.
+
+| Length | Gap | Curve radius, at least | S-curve with no straight track in between |
+|---|---|---|---|
+| 5 | true to scale | 44 in | 60 in |
+| **8**, on the plates | 1.6 times | 30 in | 40 in |
+| 11 | 2.2 times | 22 in | 30 in |
+
+These are from the software check, with the cars just not touching; allow a little more. The same pads also take Kadee-type knuckle couplers in their boxes. There is no coupler at the nose. For other lengths:
+`openscad -o bar.stl -D 'part="coupler_bar"' -D gap=9 acela.scad`.
+
+If the hooks are too tight or too loose, change `coup_fit` in `shared.scad`.
+
+## Putting it together
+**Coaches.** The front is the restroom end, with the extra narrow windows on one side.
+1. **Wheels.** Trim the brim off the axles, hold one against the back of a wheel and drive an M2 x 6 screw through the wheel into it, then do the other end. The length of the axle sets the gauge, 14.4 mm between the backs of the wheels. Check that they run true.
+2. **Trucks.** Press each wheelset into the truck from below: the axle snaps into the clips inside and turns there. The outside frames are only for show.
+3. Glue the two halves of the interior onto the chassis. Keep glue out of the screw holes.
+4. Lower the shell over both, the restroom windows over the restrooms, and screw it on from below through the four holes near the ends.
+5. Screw the trucks on, just loose enough to turn. Do not use longer screws: they come up through the floor.
+6. Screw a coupler to the pad at each end, just loose enough to turn.
+
+**Power car.** The same, and:
+- Glue the nose cone to the front of the shell. Three square pegs set its place. Do it before painting, so that the joint can be filled or left as the panel line it is on the real car.
+- Glue `interior_power` onto `chassis_power`, cab to the front.
+- Push the pantographs onto the pegs on the roof. For the raised one, plug the arm into the base and the head onto the arm, with a drop of glue.
+
+![The lowered and the raised pantograph](docs/pantographs.jpg)
+
+**The train.** With the First class end at the left, the restrooms are at the left on First, Cafe, and the Business class car next to the End car, and at the right on the other two Business class cars and the End car.
+
+## Interior
+![Interiors, from the back: First, Business, End Business, Cafe](docs/interior.jpg)
+
+![The cafe car with a wall taken away](docs/cutaway.jpg)
+
+- Seats, tables, restrooms, and closets follow the floor plans in the builders' data sheet, seat for seat: 65 in Business class, 44 in First.
+- The cafe car has its long curved bar, three standing counters with seven stools, small shelves at the windows, two telephone booths, and an office with a desk.
+- **No drawing of the cab or the machinery room was found.** The cab, with a desk and two seats, follows what photos show through the windshield; the cabinets behind it are made up.
+
+## Chassis
+`docs/chassis_labels.pdf` names the parts of both chassis, both trucks, and the power car's roof, and shows how certain each name is. `python3 docs/chassis_labels.py` redraws it from the STLs.
+
+## Wheels
+![Coach truck, power car truck, and a wheelset that screws together, taken apart](docs/truck.jpg)
+
+The coaches have **36-inch wheels** (10.5 mm), the power cars **40-inch** (11.66 mm). There are three ways to do it:
+1. **All printed:** `truck` + `wheels_hollow` (screws) or `wheels` (glue). For the power car `truck_power` + `wheels_power_hollow` or `wheels_power`.
+2. **Bought wheels, for running:** `truck_metal` + metal HO 36-inch wheelsets, or `truck_power_metal` + 40-inch ones, RP-25 code 110, with a 3/32 in (2.38 mm) shaft between the wheels. Measure it first: few makers publish it.
+   For another shaft: `openscad -o truck_metal.stl -D 'part="truck_metal"' -D 'metal_d=2.2' acela.scad`.
+3. **Bought wheels in the regular trucks:** `wheels_metal` sleeves on the shafts, two for 3/32 in and two for 2.0 mm.
+
+No bought wheelset has been tried. Trucks turn 12 degrees each way without touching anything.
+
+## Decals and paint
+One PDF per car, everything with spares, at full size. Print at 100%; the rulers must measure 100 mm.
+
+| Car | Trainset 13 |
+|---|---|
+| Power cars | [2033](decals/Acela_power_2033.pdf), [2027](decals/Acela_power_2027.pdf) |
+| First class | [3213](decals/Acela_first_3213.pdf) |
+| Business class | [3537](decals/Acela_business_3537.pdf), [3529](decals/Acela_business_3529.pdf), [3552](decals/Acela_business_3552.pdf) |
+| Cafe car | [3318](decals/Acela_cafe_3318.pdf) |
+| End Business class | [3408](decals/Acela_end_3408.pdf) |
+
+| Page | Print on | What is on it |
+|---|---|---|
+| 1 | clear waterslide film | red stripes, numbers, Amtrak, and on the power car the word acela |
+| 2 | white waterslide film | the leaves of the coaches, or the logos and roof numbers of the power car |
+| 3 | paper | where each one goes, on both sides |
+| 4 | paper | paint colors and order of work |
+
+For another car: `python3 decals/decals.py cafe 3316` (power, first, business, end, or cafe; number). It needs pycairo. Home printers cannot print white, hence the two films.
+The data sheet shows only one side of the First, Cafe, and End cars. The other side is assumed to be its mirror image.
+
+## Rebuilding
+
+    python3 tools/build.py                  # all STLs and all checks, 10 to 20 minutes on 24 cores
+    python3 tools/build.py shell_first      # one part
+    python3 tools/build.py --checks         # only the fit checks
+
+It needs OpenSCAD, NumPy, and SciPy. It checks:
+- **Meshes:** every file is read back and must be closed, with no open or non-manifold edges and the right number of solids. PrusaSlicer gives a second opinion if it is installed. Parts must fit the bed, and the assembled cars must have the published size.
+- **Fit, for all five types of car:** shell, chassis, and interior do not touch when assembled, nor on the way in. Trucks swing 12 degrees each way with printed and bought wheels. Axles turn freely. Screw heads reach their seats. The nose and both pantographs go on.
+- **Couplers:** two coupled cars, on curves and S-curves of the radii above, for every length; the couplers swing 15 degrees; the two halves of the detachable one do not overlap.
+- **Controls:** cases that must collide, to show that the checks can fail.
+
+`tools/check_gcode.py` lists the long bridges in a sliced plate and weighs its supports.
+`python3 docs/pictures.py` redraws the pictures in this file from the STLs and the decals. It needs Blender, OpenSCAD, and pycairo, and for the family photo also the three other projects, next to this one.
+
+## Accuracy
+See [RESEARCH.md](RESEARCH.md) for all sources and how sure each thing is.
+- Length, width, height, floor, truck centers, wheelbase, and wheels are the figures published by Bombardier and Alstom in 2001. The shapes, windows, doors, and floor plans are measured from the drawings in the same data sheet, and checked against photos.
+- Bodies are at the true length, and with the 5 mm couplers the train is too.
+- Ribs, grilles, and the pantographs are coarser than the real ones, so that a 0.4 mm nozzle can print them.
+- The ceiling is simplified to print with little support.
+- Underfloor boxes follow only the dark shapes under the skirts in the drawings.
+- Left out: wipers, mirrors, hoses and cables between the cars, brakes other than the discs of the power car's wheels, and the coupler behind the nose.
+
+## License
+- **Models and documents** (`stl/`, `docs/`, the PDFs, README, and RESEARCH): CC BY 4.0, see `LICENSE`.
+- **Code** (`.scad`, `.py`): MIT, see `LICENSE-CODE`.
+
+Amtrak and Acela are trademarks of Amtrak. This project has no connection with Amtrak, Bombardier, or Alstom.
