@@ -49,9 +49,9 @@ First generation, built by Bombardier and Alstom, 20 trainsets, in service from 
 
 | Item | From | |
 |---|---|---|
-| Nose and cab | side view and plan, traced and smoothed into 70 cross-sections; checked by eye against P1, P2, P3 | D, P |
-| Seam of the nose cone, 66" from the tip | a joint of the real car | D, P |
-| Windshield, side windows, lights, hatches | side view and P1, P3 | D, P |
+| Nose, cab, and plow | measured in eleven photos, see "The nose" | P, D |
+| Seam of the nose cone, 79.5" from the tip | the joint of the real car in front of the sand hatch, and the lip below the windshield | P |
+| Windshield, side windows, lights, hatches, lip | the same photos | P |
 | Roof of the power car | side view and P6; the width of the open part by eye | D, P |
 | Ribbed panel | position D; 0.95 mm apart on the model, far coarser than the real one | S |
 | Windows and doors of each coach, each side | side views in the data sheet; far sides from the floor plans, as the drawings show one side of each | D |
@@ -65,13 +65,41 @@ First generation, built by Bombardier and Alstom, 20 trainsets, in service from 
 
 The nose of the real car opens over a coupler. Here only its joint is engraved.
 
+## The nose
+The first version was drawn as 70 smooth cross-sections traced from the side view and the plan in the data sheet. It had the right outline and the wrong shape: rounded all over, like a bullet. Neither drawing shows
+that the real nose is **made of nearly flat faces that meet at soft edges.** It was done again from photos.
+
+**How it was measured.** Up to 40 points that can be told apart in several photos (corners of windshield, windows, and hatches, headlights, joints) were marked by hand in eleven photos: P2, P11, P16, and P28 to P35. One calculation
+(bundle adjustment) then found where each camera stood and where each point is, taking the car to be symmetric, with the outline and the lengths of the data sheet to set the scale. What is left over is 1.7 to 3.7 pixels per photo, at a width of 1920.
+Points measured in different photos agree within about an inch, 0.3 mm on the model. Then the surface itself was fitted, and laid over the photos to check it.
+
+**What came out:**
+- **An upper body:** the flat hood, which carries on straight through the windshield into the roof, with a rounded shoulder on each side, and below that a flat side that slants outward. The side windows are in this slanted side.
+- **A lower body:** upright, slightly barrel-shaped flanks, widest 46 to 62" above the rail, and a blunt front that leans back under the chin.
+- The crease that runs from the headlights back below the side window, and the front edge of the hood, are simply where the two meet. The lower edge of the blue band follows that crease.
+- In `power.scad` both bodies are smooth curves through the measured points (`up_pts`, `plan_pts`, `front_pts`, and so on), and the car is their intersection. The curves never swing past a point, so what is flat stays flat.
+- **Lip** below the windshield, 1.5" out, which runs around to the sides and fades behind the main joint.
+- **Main joint:** 79.5" from the tip. The old seam at 66" was a joint in the skirts, not the one of the nose. The real joint leans back above 98"; the model's is straight, under the lip.
+- **The plow is not a block.** Four photos (P28, P30 to P32), with the cameras known: a blade 55" wide across the front, bowed 2" and leaning back toward the bottom, 4.4" above the rail; its ends are chamfered, with a bracket and four bolts at
+  each. Behind the brackets the lower edge steps up 4" to a shallow wing that leans in and rises into the skirt 80 to 85" from the tip. On the model it ends at the joint, 79.5".
+
+| Checked against the photos | Model |
+|---|---|
+| Lower edge of the blue band, 10 places, distance from the middle of the car | within 0.4" |
+| Number on the hood, two photos | 23" wide, 14.6" high. The first decals had 44 x 13.5" |
+
+- **Simplified:** the lip is thicker than scale, the wipers are left out, the joints are grooves 0.3 to 0.4 mm wide, and the bottom of the belly is steeper near its lower edge.
+- **Weak spots:** the underside of the belly is in shadow in every photo. No photo shows the plow from straight ahead.
+
 ## Livery
 As delivered: bare stainless steel, dark gray skirts, a red stripe along the bottom edge of the body, and large leaves in teal, dark blue, green, and yellow across the ends of the coaches. No other scheme is included.
 
 - **Leaves:** traced from the side views in the data sheet, which show one side each of First, Cafe, and End, and both sides of Business class. P5, cafe car 3316 in February 2002, agrees with the Cafe drawing, except that the green leaf lies
   partly over the teal one there; the decal follows the photo.
 - **Assumed:** the undrawn sides of First, Cafe, and End are mirror images of the drawn ones.
-- **Power car:** logo, "acela," number, "F," "Amtrak," and the blue around the cab measured in P1 and P3.
+- **Power car, sides:** logo, "acela," number, "F," and "Amtrak" measured in P1 and P3.
+- **Power car, front:** the blue band, the dark gray around the windows, the red line, the small red "Amtrak," and the number are measured in the photos listed under "The nose." P11 shows the front as delivered, with the red "Amtrak";
+  later it was replaced by a blue logo. `decals/nose.py` reads the shape from `power.scad` and lays each colored area out flat. The strips next to the joints are exact; across the rounded shoulder the film has to give a little.
 - **Lettering:** Lato and Nimbus Sans are the nearest free fonts, not the originals.
 - Colors were matched by eye. No paint numbers were found.
 
@@ -94,11 +122,37 @@ New in this project. All of them use the pads that the M3 and Amfleet models hav
 - Between tab and slot there is 0.13 mm all around (`coup_fit`). This is from experience with the axle clips and sleeves of the other projects, **not from a print of this part.**
 
 ## Plates
-`plates/Acela_plates.3mf`, written by `plates/make_plates.py`. All six plates were sliced with Bambu Studio 2.9.2 from the command line with `--debug 2`, which shows its slicing warnings: there are none. The G-code was measured with `tools/check_gcode.py`.
-Not checked: opening the project in the program's window, and a print of it.
+Two projects, both written by `plates/make_plates.py`:
 
-- The coach body is 301 mm long, longer than the M3's and the Amfleet's. Shell and chassis do not fit side by side, so the body with its interior has one plate and the chassis with trucks and wheels
-  another. They have different colors anyway: silver, and gray.
+| File | Coach | For |
+|---|---|---|
+| `Acela_plates.3mf` | body and interior on one plate, chassis in one piece with trucks and wheels on another | the stronger chassis; silver bodies and gray chassis without painting |
+| `Acela_one_plate_per_car.3mf` | everything for one car on one plate, chassis in two pieces | one print a night, one car a day |
+
+The power car's plate is the same in both. All eleven plates were sliced with Bambu Studio 2.9.2 from the command line with `--debug 2`, which shows its slicing
+warnings: there are none. For the power car the program also logs some 20 internal messages, "ZFiller: encounter idx from clip," without saying what they mean; its G-code shows nothing unusual. The G-code was measured with `tools/check_gcode.py`. Not checked: opening the projects in the program's window, and a print of them.
+
+- **Why `Acela_plates.3mf` has two plates for a coach:** two long parts can lie side by side at 45 degrees on a 256 mm bed only if they are short enough. The M3's and the Amfleet's bodies are; the Acela's coach is 301 mm long, and with its shell on
+  the diagonal only 25 mm are left beside it for a second part of that length. The chassis is 33 mm wide.
+- **So for one plate per car the chassis is cut in two** (`chassis_front`, `chassis_rear`) at a joint between two skirt panels, 476" from the restroom end.
+- **The joint.** The boxes there are made one solid block, 11 mm high, and the halves interlock in it with hammerhead fingers that run from the top of the floor down to the plate, 8.4 mm: two on the front half, one and two cheeks on the rear half. They slide together from above. The
+  shoulders are at 45 degrees. A first try with plain dovetails, 6 degrees, would have come 1 mm apart before they gripped, with the 0.06 mm that each half stays off the cut; now it is 0.17 mm. `splice`, 25 x 23 x 2.6 mm and flush, stops them from sliding apart.
+- **How strong it is,** as the section modulus against sagging, worked out from the STLs. Higher is stronger:
+
+| Where | mm3 |
+|---|---|
+| Either chassis, over the trucks, where there is only the floor | 20 |
+| One-piece chassis, weakest spot between the underfloor boxes | 84 |
+| **New joint, fingers only** | **129** |
+| **New joint, fingers plus plate plus screws,** no glue | **146** |
+| **New joint, fingers plus plate plus screws,** all of it glued too | **234** |
+| One-piece chassis at the same place as the joint | 440 |
+
+- **Screws alone add little,** because there is only one on each side of the cut: the plate can pull no harder than that screw presses on the wall of its hole, 2 x 1.6 mm, 5.4 mm from the middle of the fingers. The figure takes the plastic there to bear
+  the same stress as in the fingers, and starts to count only when the play in the holes is used up.
+- **Glue makes the plate part of the section.** The fingers with the plate would then reach 323, so the weakest place moves to the half beside them, where the recess for the plate and the screw hole leave 234. That is if the glue holds.
+- So the joint should not be the first place to break, but it is weaker than what it replaces, and all clearance in it is play until it is glued. This is arithmetic, **not a test of a print.** The chassis in one piece remains the better one.
+- The joint gets no help from the interior: in Business and End Business the two halves of the interior meet less than 1 mm from the cut. Nor from the shell, which holds the chassis only at the ends.
 - The power car is short enough for everything on one plate, straight across.
 - **The ceiling** has the shape worked out for the M3: a flat middle 21 to 25 mm wide, sides rising at 30 degrees, and one line of supports 6 mm wide along the middle, "tree (manual)."
 
@@ -187,11 +241,19 @@ https://commons.wikimedia.org/wiki/Category:First-generation_Acela_Express and t
 | P25 | `Acela Express cafe car with attendant at counter.jpg` (CC BY-SA 3.0) and `Acela Express snack car (50565772158).png` (CC BY-SA 2.0), May 2009 | Ben Schumin | see file |
 | P26 | `Amtrak Acela Cafe Car at Dusk (53233022024).jpg`, January 2023 | Ethan Long | CC BY-SA 2.0 |
 | P27 | `Acela Kitchen Gallery .jpg` | Bonnachoven | CC0 |
+| P28 | `2009 01 20 - 0538 - Washington DC - New York Ave-Florida Ave-Gallaudet U Station (3217550716).jpg`, January 2009 | thisisbossi | CC BY-SA 2.0 |
+| P29 | `TS-14 Stayin' Strong!.jpg`, power car 2015, August 2026 | 9151 Creations | CC BY 4.0 |
+| P30 | `Acela 2024 at New London.JPG`, July 2012 | Pi.1415926535 | CC BY-SA 3.0 |
+| P31 | `Acela Express@Union Station 2019.jpg`, power car 2000, August 2019 | Stang | CC BY 4.0 |
+| P32 | `Acela Express at Union Station.jpg`, March 2018 | Edward Orde | CC BY-SA 4.0 |
+| P33 | `Amtrak Acela 2027 at South Station, September 2011.jpg` | Tony Hisgett | CC BY 2.0 |
+| P34 | `Amtrak Acela Express train 2165 at New Haven June 2026 1.jpg` | 4300streetcar | CC BY 4.0 |
+| P35 | `Dead bird on Acela Express light May 2026.jpg` | 4300streetcar | CC BY 4.0 |
 
 Looked at only: `29.05.25 Boston South 2011 (54570706624).jpg` (Phil Richards, CC BY-SA 2.0); `High Speed Train in Washington DC (5125987824).jpg` and `Snake? (4322467134).jpg` (Loco Steve, CC BY 2.0); `Amtrak Acela at Odenton.jpg` and `Acela at Odenton.jpg`
 (Ryan Stavely, CC BY-SA 2.0); `Acela pair Boston South snow.jpg` (SignalPAD, CC BY-SA 2.0); `Acela on Susquehanna Bridge.jpg` (JGHowes, attribution); `Homes in Madison-Eastend 06.jpg` (Bohemian Baltimore, CC BY-SA 4.0);
 `First Generation Acela Power Car 2004 at Rocky Neck State Park August 2021.jpg` (Nathan Dimartino, CC BY-SA 4.0); `Southampton Street with full yard.jpg` (Todd Van Hoosear, CC BY-SA 2.0);
 `Southbound Acela Express at Boston Back Bay April 2024 (2).jpg` and `(3)`, `Amtrak Acela Express at Providence Station August 2022 (1).jpg` and `(2)` (The Boston Railfan, CC BY-SA 4.0); and by 4300streetcar, CC BY 4.0:
 `Amtrak Southampton Street yard July 2025.jpg`, `Amtrak Southampton Street Yard, Red Line, and Old Colony tracks December 2025.jpg`, `Acela on Hell Gate Bridge approach August 2025.jpg`, `Acela Express train 2163 at Route 128 May 2026.jpg`,
-`Dead bird on Acela Express light May 2026.jpg`, `Amtrak Acela Express train 2165 at New Haven June 2026 1.jpg`, `Acela Express train 2171 on the Canton Viaduct August 2026.jpg`, `Acela Express train at Canton Junction August 2026 1.jpg`,
+`Acela Express train 2171 on the Canton Viaduct August 2026.jpg`, `Acela Express train at Canton Junction August 2026 1.jpg`,
 `Amtrak Acela Express train 2252 at Back Bay November 2026 2.jpg`.

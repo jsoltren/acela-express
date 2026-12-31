@@ -3,15 +3,15 @@
 
     python3 docs/pictures.py [--draft] [--gpu] [picture ...]      # needs pycairo, OpenSCAD and Blender 4.2 or later
 
-Pictures: train, nose, cars, power, coach, interior, cutaway, couplers, pantographs, truck, family (default: all). Writes docs/<picture>.jpg. Renders on the
+Pictures: train, nose, front, cars, power, coach, interior, cutaway, couplers, pantographs, truck, joint, family (default: all). Writes docs/<picture>.jpg. Renders on the
 CPU unless told otherwise. family also needs three other projects: the Amfleet, https://github.com/jsoltren/amfleet, in ../amfleet or in the folder
 $AMFLEET, the LIRR M3, https://github.com/jsoltren/lirr_mnr_m3, in ../lirr_m3 or $M3, and the NYC Subway R46, https://github.com/jsoltren/nyc_subway_r46, in ../r46 or $R46.
 --draft: half size and quick, into the folder $DRAFTS or the current one.
 The script runs twice: under Python it draws the paint and decals as textures, then Blender runs it again to render. After the Amfleet's docs/pictures.py.
 """
-import math, os, subprocess, sys, tempfile
+import json, math, os, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
-PICTURES = ("train", "nose", "cars", "power", "coach", "interior", "cutaway", "couplers", "pantographs", "truck", "family")
+PICTURES = ("train", "nose", "front", "cars", "power", "coach", "interior", "cutaway", "couplers", "pantographs", "truck", "joint", "family")
 AMFLEET = os.path.abspath(os.environ.get("AMFLEET", os.path.join(ROOT, "..", "amfleet")))
 M3 = os.path.abspath(os.environ.get("M3", os.path.join(ROOT, "..", "lirr_m3")))
 R46 = os.path.abspath(os.environ.get("R46", os.path.join(ROOT, "..", "r46")))
@@ -40,11 +40,13 @@ def paint_coach(D, c, car, k):
 def paint_power(D, c, k):
     """The paint of the power car as seen from the side."""
     p = D.Pen(c); X = (lambda x: x) if k < 0 else (lambda x: LP - x); q = lambda pts: p.poly([(X(x), z) for x, z in pts])
-    silver, gray, blue, dark = (.74, .76, .79), (.17, .18, .20), (.06, .15, .40), (.055, .075, .115)
+    silver, gray, blue = (.655, .67, .70), D.GRAY_SKIRT, D.BLUE
     q([(-5, 0), (143.5, 0), (143.5, 44), (190, 44), (183.5, 141.5), (183.5, 176), (-5, 176)]); p.fill(silver)
-    line = [(x, z-1.5) for x, z in D.STRIPE if x < 144]; q([(-5, 0), (-5, 23.4), *line, (144, 0)]); p.fill(gray)
-    q([(27, 76), (66, 93), (120, 116), (182, 141.8), (225, 154), (262, 161), (300, 163.5), (300, 176), (20, 176), (20, 80)]); p.fill(blue)
-    q([(64, 107), (90, 114), (130, 126), (172, 143), (196, 157), (222, 176), (60, 176)]); p.fill(dark)
+    line = [(x, z-1.2) for x, z in D.STRIPE if x < 144]; q([(-5, 0), (-5, line[0][1]), *line, (144, 0)]); p.fill(gray)
+    at = D.N._smooth([(x, z) for x, y, z in D.N.BAND]); low = [(x, at(x)[0]) for x in range(33, 184, 3)]; dark_ = [(x, z) for x, y, z in D.N.DARK[1:]]
+    q([(20, 74), *low, (205, 148), (232, 156), (262, 161), (300, 163.5), (300, 176), (20, 176)]); p.fill(D.BLUE)                       # behind the cab it goes on as a wave along the roof
+    q([*dark_, (183.3, 176), (55, 176), (55, 104)]); p.fill(D.HOOD)
+    f = [(X(x), z) for x, z in D.WINDOW_FRAME]; p.poly(f); p.fill(D.FRAME)
     q([(540, 163), (575, 157), (640, 153), (700, 156), (760, 166), (770, 176), (540, 176)]); p.fill(blue)
 
 def prepare(tmp, family):
@@ -59,11 +61,12 @@ def prepare(tmp, family):
             paint_power(D, c, k) if car == "power" else paint_coach(D, c, car, k)
             D.art(c, car, num, k); im.write_to_png(os.path.join(tmp, f"side_{num}{k:+d}.png"))
         if car == "power":
-            im, c = canvas(80, 40); D.Pen(c).text(40, -20, 13.5, str(num), (1, 1, 1), D.FONT, bold=False, width=44); im.write_to_png(os.path.join(tmp, f"hood_{num}.png"))
-    im, c = canvas(80, 40); D.amtrak(D.Pen(c), 40, -20, 6.4); im.write_to_png(os.path.join(tmp, "front.png"))
+            im, c = canvas(140, 180); c.translate(70, 180); D.Pen(c).bar(-70, 70, 0, 180, (.655, .67, .70)); D.art_front(D.Pen(c), num); im.write_to_png(os.path.join(tmp, f"front_{num}.png"))
+    im, c = canvas(4, 80); c.translate(2, 40); q = D.Pen(c); q.bar(-2, 2, -40, 0, D.GRAY_SKIRT); q.bar(-2, 2, -1.2, 1.2, D.RED); im.write_to_png(os.path.join(tmp, "red_line.png"))      # up from the middle of the line
+    json.dump(D.N.RED, open(os.path.join(tmp, "red_line.json"), "w"))
     coach, power = os.path.join(ROOT, "acela.scad"), os.path.join(ROOT, "power.scad"); jobs = []
     glass = "difference() { body(-.9); body(-1.05); translate([-20,-50,0]) cube([400,100,s(82)]); translate([-20,-50,s(124)]) cube([400,100,50]); for (x=[-20,s(Lb)-2]) translate([x,-50,0]) cube([22,100,99]); }"
-    pglass = "intersection() { skinned(.8); union() { inch([72,130],[-42,42],[100,170]); inch([108,150],[-80,80],[118,146]); } }"
+    pglass = "intersection() { difference() { skinned(.8); skinned(1.05); } union() { inch([72,111],[-37,37],[107,142]); inch([118,149.5],[-80,80],[116,141]); } }"
     loose = lambda k, what: f"translate([0,{k}*7.2,0]) rotate([{-90*k},0,0]) {{ {what} }}"
     hole = "translate([14,-30,s(58)]) cube([250,29.5,60]);"                       # for the look inside: the near wall is taken away over most of its length
     jobs += [scad(tmp, "wheelset", coach, "wheelset(wheel_d);"), scad(tmp, "wheelset_power", power, "wheelset(wheel_d, true);"), scad(tmp, "glass", coach, glass), scad(tmp, "glass_power", power, pglass),
@@ -130,6 +133,8 @@ def render(tmp, draft, cpu, names):
     def load(path):
         bpy.ops.object.select_all(action="DESELECT"); bpy.ops.wm.stl_import(filepath=path)
         o = bpy.context.selected_objects[0]; v = np.empty(3*len(o.data.vertices)); o.data.vertices.foreach_get("co", v); return o, v.reshape(-1, 3)
+    def soft(o, angle=24):                        # the facets of curved surfaces blend, edges stay sharp
+        o.data.shade_smooth(); o.data.set_sharp_from_angle(angle=math.radians(angle))
     def store(o, v, at=(0, 0, 0), turned=False):
         """at: where the car's origin goes, in mm. turned: with the restroom end the other way."""
         if turned: v = v*(-1, -1, 1)
@@ -190,21 +195,26 @@ def render(tmp, draft, cpu, names):
     def coach(car, num, cut=False, **where): shell(car, num, cut, **where); under(**where); trucks(**where); inside(car, **where)
 
     def power_paint(num): return [painted(f"power{num}{k}", BARE, f"side_{num}{k:+d}", .45, .32) for k in (-1, 1)]
+    def ahead(p, n, m, uv, ix, x0):                 # faces that look forward or up on nose, hood and cab are painted as seen from ahead
+        f = (m[:, 0] >= x0) & (m[:, 0] < 183.2) & (np.abs(n[:, 1]) < .6) & ((n[:, 0] < -.2) | (n[:, 2] > .5) & (m[:, 2] > 150)); f &= (m[:, 2] < 110) | (n[:, 2] > .2)
+        ix[f] = 6; uv[f] = np.stack([(70 - p[..., 1])/140, p[..., 2]/180], 2)[f]; return f
     def power_shell(num, nose=0, **where):
         o, v = load(stl("shell_power")); v = straight(v, LP); v[:, 2] += s(SILL); p, n, m = faces(o, v); far = m[:, 1] > 0; uv = side_uv(p, LP, far); ix = far.astype(int); y, z, x = np.abs(m[:, 1]), m[:, 2], m[:, 0]
         ix[(x > 222.5) & (z > 149) & (y < 38.7) & ~((x > 273) & (x < 541))] = 2; ix[(x > 273) & (x < 541) & (z > 146) & (y < 34.2)] = 2; ix[(x > 274) & (x < 540) & (z > 145.5) & (y >= 34) & (y < 54.8)] = 3
         ix[(x > 823) & (np.abs(n[:, 0]) > .3)] = 3; ix[(x > 230) & (x < 262) & (z > 150.5) & (y < 24)] = 4; ix[(x > 560) & (x < 750) & (z > 150.5) & (y < 25)] = 4
-        inner = (x > 70) & (x < 822) & (z < 142) & ((n[:, 1]*m[:, 1] < 0) | (y < 40)); ix[inner & (x > 184)] = 5; ix[(x > 72) & (x < 184) & (y < 52) & (n[:, 1]*m[:, 1] < 0)] = 5
-        hood = (x > 130) & (x < 168) & (y < 30) & (n[:, 2] > .3) & (z > 150); ix[hood] = 6; uv[hood] = np.stack([(40 - p[..., 1])/80, ((p[..., 0]-150)*1.05 + 20)/40], 2)[hood]
+        front, cabin = ahead(p, n, m, uv, ix, 70), x < 184; outer = (n[:, 1]*m[:, 1] > 0) & (y > np.interp(x, (80, 120, 184), (40, 46, 50))) | front | (n[:, 2] > .3) & (z > 150)
+        ix[(x > 70) & (x < 822) & (z < 142) & ((n[:, 1]*m[:, 1] < -.3*y) | (y < 40)) & (x > 184)] = 5; ix[cabin & ~outer & (z < 164)] = 7
         ribs = (x > 247) & (x < 617) & (z > 78) & (z < 131.6) & (y > 60) & (np.abs(n[:, 0]) > .5); ix[ribs] = 3
-        cab = material("cab", (.055, .075, .115), .35)
-        stand(power_paint(num) + [TONE, RUBBER, material("insulator", (.16, .07, .05), .4), ENDS, painted(f"hood{num}", (.055*.35, .075*.35, .115*.4), f"hood_{num}", 0, .3)], v, o, ix, uv, **where)
+        stand(power_paint(num) + [TONE, RUBBER, material("insulator", (.16, .07, .05), .4), ENDS, painted(f"ahead{num}", BARE, f"front_{num}", 0, .3), material("cab inside", (.035, .04, .05), .6)], v, o, ix, uv, **where); soft(o)
         part(os.path.join(tmp, "glass_power.stl"), GLASS, **where); at = where.get("at", (0, 0, 0))
         o, v = load(os.path.join(tmp, "nose.stl")); p, n, m = faces(o, v); far = m[:, 1] > 0; uv = side_uv(p, LP, far); ix = far.astype(int); x, y, z = m[:, 0], np.abs(m[:, 1]), m[:, 2]
-        word = (n[:, 0] < -.3) & (z > 58) & (z < 77) & (y < 20); ix[word] = 2; uv[word] = np.stack([(40 - p[..., 1])/80, (p[..., 2]-48)/40], 2)[word]
-        for q, h in ((-25.7, 100), (-9.8, 100.8), (9.8, 100.8), (25.7, 100)): r = np.hypot(p[..., 1]-q, p[..., 2]-h).max(1); ix[(r < 5.5) & (x > 50)] = 3      # whole faces only: the skin around the bores has long thin ones
-        ix[(x > 44) & (x < 62.4) & (y > 40) & (np.hypot(x-58, z-42.8) < 2.9)] = 3; ix[(z < 16.2) & (x > 33)] = 4
-        v[:, 0] -= nose; stand(power_paint(num) + [painted("front", linear((.74, .76, .79)), "front", 0, .32), material("lens", linear((.90, .92, .93)), .1, .6), GREY], v, o, ix, uv, **where)
+        ahead(p, n, m, uv, ix, 0); ix[ix == 6] = 2
+        red = json.load(open(os.path.join(tmp, "red_line.json"))); turn = lambda x, y: np.arctan2(np.abs(y), 90-x)      # the red line follows the way around the nose
+        at = [turn(a[0], a[1]) for a, _, _ in red]; t = turn(p[..., 0], p[..., 1]); mid = np.interp(t, at, [(a+b)/2 for _, a, b in red])
+        f = (p[..., 2].min(1) < 46) & (p[..., 2].max(1) < 66); uv[f] = np.stack([np.full_like(t, .5), .5 + (p[..., 2]-mid)/80/np.interp(t, at, np.linspace(1, 1.25, len(at)))], 2)[f]; ix[f] = 6
+        for q in (-23.2, -7.9, 7.9, 23.2): r = np.hypot(p[..., 1]-q, p[..., 2]-94.35).max(1); ix[(r < 4.45) & (x > 45)] = 3; ix[(r < 5) & (x > 45) & (np.abs(n[:, 0]) < .5)] = 5      # lens; its bore
+        ix[(x > 41) & (x < 65.5) & (p[..., 2].min(1) > 33) & (p[..., 2].max(1) < 51) & (np.abs(p[..., 1]) < 44.8 + .29*(p[..., 0]-42)).any(1)] = 5; ix[(x > 41) & (np.hypot(p[..., 0]-59.5, p[..., 2]-43.2).max(1) < 3.2) & (np.abs(n[:, 1]) > .8)] = 3; ix[z < 12.9] = 4
+        v[:, 0] -= nose; stand(power_paint(num) + [painted(f"ahead{num}", BARE, f"front_{num}", 0, .3), material("lens", linear((.93, .94, .95)), .08, .75), GREY, material("bore", (.05, .055, .06), .4), painted("red line", BARE, "red_line", 0, .3)], v, o, ix, uv, **where); soft(o)
     def power_under(num, **where):
         o, v = load(stl("chassis_power")); v = straight(v, LP)*(1, -1, -1) + (0, 0, s(57.75)); p, n, m = faces(o, v); far = m[:, 1] > 0; uv = side_uv(p, LP, far)
         front = (m[:, 0] < 143) & (m[:, 2] < SILL) & (m[:, 2] > 15.8) & (np.abs(n[:, 0]) < .8); stand(power_paint(num) + [GREY], v, o, np.where(front, far, 2), uv, **where)
@@ -319,7 +329,9 @@ def render(tmp, draft, cpu, names):
             end = consist(); track(-250, end + 300); floor(-4); shoot(name, (-380, -700, 270), (600, 0, 0), 37, 2800, 1000, wide=3)
         elif name == "nose":
             engine(2033, None); part(stl("coupler_bar_5"), COPPER, lambda v: v + (s(LP) + GAP/2, 0, 11.52-2.8)); coach("first", 3213, at=(s(LP) + GAP, 0, 0)); track(-150, 800); floor(-4)
-            shoot(name, (-150, -128, 66), (42, 0, 20), 58, 1800, 1100)
+            shoot(name, (-128, -118, 44), (36, 0, 23), 70, 2000, 1200)
+        elif name == "front":                    # from ahead: from a bridge, and from track level
+            engine(2033, None); track(-150, 800); floor(-4); shoot(name, (-190, -46, 92), (24, 0, 25), 92, 1400, 1500, sun=(-.7, -.45, .75))
         elif name == "cars":                     # every type from the side, both sides
             rows = [("power", 2033), ("first", 3213), ("business", 3537), ("cafe", 3318), ("end", 3408)]
             for i, (c, num) in enumerate(rows):
@@ -348,6 +360,9 @@ def render(tmp, draft, cpu, names):
             truck(at=(-28, 8, 0)); truck(0, "power", at=(24, 8, 0)); floor(-.72)
             for f, mat in (("rod", DARK), ("disks", STEEL), ("screws", STEEL)): part(os.path.join(tmp, f + ".stl"), mat, at=(62, 4, 5.25))
             shoot(name, (-12, -175, 92), (7, 5, 3), 50, 1800, 800)
+        elif name == "joint":                    # the chassis in two pieces, upside down as when they are put together
+            for half, dx, mat in (("front", -8, material("one half", (.13, .20, .32), .55)), ("rear", 8, material("other half", (.30, .31, .33), .55))): part(stl("chassis_" + half), mat, straight, at=(-s(476) + dx, 0, 0))
+            part(stl("splice"), material("plate", (.42, .20, .05), .5), at=(0, 24, 20)); floor(-.05); shoot(name, (-30, -86, 112), (0, 9, 7), 48, 1600, 1000)
         elif name == "family":                   # all four projects, as in about 2001
             consist(TRAIN[:4], y=-78, up=(1, None)); amcoach("short", 5, at=(24, -26, 0)); amcoach("cafe", 5, at=(24 + s(1024) + 1, -26, 0))
             commuter(9821, at=(-30, 26, 0)); commuter(9822, at=(-30 + 2*s(1002 + 8.7) + 1, 26, 0), turned=True)

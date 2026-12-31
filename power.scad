@@ -4,8 +4,8 @@
 // Prototype dimensions are in INCHES and pass through s(). Mechanical things (walls, clearances, screws) are in real MILLIMETERS.
 //
 // Axes: X along the car, Y across, Z up from top of rail. X = 0 is the tip of the nose.
-// Four parts make the body: the nose cone, printed standing on its back so that its layers run around it, up to the seam in front of the cab
-// where the real one has a joint too; the shell, printed standing on the edge above the red stripe; the chassis with the skirts, printed upside
+// Four parts make the body: the nose, printed standing on its back so that its layers run around it, up to the joint in front of the sand hatch and the
+// lip under the windshield, where the real one has joints too; the shell, printed standing on the edge above the red stripe; the chassis with the skirts, printed upside
 // down; and the inside, with the cab. The nose does not open. The pantographs go on pegs on the roof.
 
 include <shared.scad>
@@ -24,81 +24,38 @@ H       = 172;     // over the roof grilles; published: 14' 2" to the roof [B][D
 z_floor = 57.75;   //                                                 [B]
 trucks  = [219.8, 642.8];                                           // 35' 3" apart  [B][D]
 wheelb  = 112;     // 9' 4"                                           [B]
-x_seam  = 66;                        // joint between the nose cone and the cab     [D][P]
-// Nose and cab, traced from the side view and the plan and smoothed. Each line is one cross-section, made of an upper and a lower half, both
-// superellipses: [x, half width, lowest point, height of the widest point, highest point, exponent below, exponent above]
-stations = [
-  [0,9.00,28.0,31.0,34.0,2.20,2.20],
-  [0.25,10.56,27.3,31.2,35.1,2.21,2.20],
-  [0.6,12.53,26.4,31.4,36.6,2.21,2.21],
-  [1,14.58,25.5,31.7,38.0,2.22,2.21],
-  [1.5,16.92,24.6,32.0,39.5,2.23,2.22],
-  [2.2,19.77,23.5,32.5,41.2,2.24,2.23],
-  [3,22.65,22.5,33.0,43.0,2.26,2.24],
-  [4,25.50,21.5,33.7,45.0,2.28,2.25],
-  [5,27.58,20.7,34.3,46.8,2.30,2.26],
-  [6.5,30.09,19.7,35.4,49.3,2.33,2.28],
-  [8,32.01,18.8,36.5,51.6,2.36,2.30],
-  [9.5,33.49,18.0,37.6,53.8,2.39,2.32],
-  [11,34.70,17.3,38.8,55.9,2.42,2.34],
-  [13,36.13,16.7,40.5,58.5,2.46,2.37],
-  [15,37.53,16.2,42.0,61.0,2.50,2.40],
-  [17,38.86,15.8,43.4,63.5,2.54,2.43],
-  [19,40.07,15.5,44.7,66.1,2.58,2.46],
-  [21.5,41.45,15.1,46.2,69.1,2.64,2.50],
-  [24,42.70,14.7,47.5,72.1,2.69,2.54],
-  [26.5,43.82,14.4,48.5,75.0,2.75,2.58],
-  [29,44.84,14.1,49.5,77.8,2.80,2.62],
-  [31.5,45.76,13.9,50.4,80.6,2.85,2.66],
-  [34,46.59,13.7,51.2,83.2,2.90,2.70],
-  [36.5,47.37,13.5,51.9,85.8,2.94,2.74],
-  [39,48.09,13.4,52.5,88.2,2.98,2.78],
-  [42,48.90,13.3,53.1,91.0,3.03,2.83],
-  [45,49.68,13.3,53.7,93.7,3.07,2.88],
-  [48,50.44,13.2,54.3,96.2,3.12,2.93],
-  [51,51.20,13.1,54.8,98.5,3.16,2.98],
-  [54,51.94,13.1,55.2,100.8,3.19,3.02],
-  [57,52.67,13.1,55.7,102.9,3.23,3.07],
-  [60,53.38,13.0,56.2,105.0,3.26,3.12],
-  [63,54.07,13.0,56.7,107.1,3.28,3.16],
-  [66,54.73,13.0,57.2,109.1,3.30,3.20],
-  [69,55.37,13.0,57.7,111.2,3.31,3.24],
-  [72,55.98,13.0,58.2,113.2,3.33,3.28],
-  [75.5,56.65,13.0,58.9,115.6,3.34,3.32],
-  [79,57.28,13.0,59.5,118.0,3.36,3.36],
-  [82.5,57.86,13.0,60.1,120.4,3.37,3.41],
-  [86,58.40,13.0,60.7,122.8,3.38,3.45],
-  [90,58.97,13.0,61.4,125.5,3.39,3.49],
-  [94,59.49,13.0,62.0,128.3,3.40,3.53],
-  [98,59.96,13.0,62.7,131.0,3.40,3.58],
-  [102,60.39,13.0,63.3,133.7,3.40,3.62],
-  [106,60.77,13.0,63.9,136.4,3.40,3.66],
-  [110,61.11,13.0,64.5,139.0,3.40,3.71],
-  [114,61.41,13.0,65.1,141.6,3.40,3.75],
-  [118,61.67,13.0,65.7,144.2,3.40,3.79],
-  [122,61.90,13.0,66.2,146.8,3.40,3.83],
-  [126,62.10,13.0,66.8,149.3,3.40,3.87],
-  [130,62.26,13.0,67.3,151.7,3.40,3.91],
-  [134,62.39,13.0,67.9,154.0,3.40,3.95],
-  [138,62.50,13.0,68.4,156.3,3.40,3.99],
-  [142,62.50,13.0,68.9,158.4,3.40,4.03],
-  [146,62.50,13.0,69.5,160.4,3.40,4.07],
-  [150,62.50,13.0,70.0,162.2,3.40,4.10],
-  [154,62.50,13.0,70.6,163.9,3.40,4.14],
-  [158,62.50,13.0,71.2,165.3,3.40,4.17],
-  [162,62.50,13.0,71.9,166.6,3.40,4.21],
-  [166,62.50,13.0,72.5,167.7,3.40,4.25],
-  [170,62.50,13.0,73.2,168.5,3.40,4.29],
-  [175,62.50,13.0,73.9,169.2,3.40,4.34],
-  [180,62.50,13.0,74.5,169.6,3.40,4.37],
-  [185,62.50,13.0,74.9,169.6,3.40,4.39],
-  [190,62.50,13.0,75.0,169.5,3.40,4.40],
-  [195,62.50,13.0,75.0,169.1,3.40,4.40],
-  [200,62.50,13.0,75.0,168.6,3.40,4.40],
-  [207,62.50,13.0,75.0,167.8,3.40,4.40],
-  [214,62.50,13.0,75.0,167.0,3.40,4.40],
-  [222,62.50,13.0,75.0,166.4,3.40,4.40]
+x_seam  = 79.5;                      // joint between the nose and the cab     [P]
+// Nose and cab. The real ones are flat panels that meet in creases, and are made here as they look to have been designed: two bodies cut each other. The
+// upper one has the flat hood, the flat windshield and the slanted panels beside them; the lower one the upright sides and the blunt front. All creases,
+// from the lip across the nose to the edge below the cab windows, are where the two meet. Measured in eleven photographs whose cameras were
+// worked out together from 40 points on the car, and scaled by the data sheet: see RESEARCH.md, "The nose".
+up_pts = [  // x, top on the center line, by how much it is lower at the shoulders, half width to the corner of the shoulder, radius there, and the crease: half width, height
+  [-4.51,43.4,0.8,22,16,23,38], [3.69,51.3,0.9,24,16,27,47.6], [10.86,58,1,28,15,31.6,53.4],
+  [18.03,64.7,1.1,31.6,14,35.4,57.3], [26.94,73.1,1.2,34.8,12,38.4,61.2], [41.59,86.9,1.2,37.8,11,42.4,71.6],
+  [59.01,103.3,1.1,40.4,10,47.1,83.9], [62.08,105.8,0.8,40.9,10,47.9,86], [65.16,107.3,0.6,41.3,10,48.6,88.1],
+  [71.31,111.1,0.4,41.8,11,50.2,92.3], [79.5,116.6,0.4,42.6,12,52.2,97.9], [97.94,129.4,0.5,44.5,13,55.2,106.6],
+  [112.29,139.6,0.6,46,13,57,112.8], [123.55,147.4,0.8,46.8,14,58.3,117.4], [138.92,156.6,1.3,47.7,17,59.7,123.3],
+  [154.29,163.2,1.9,48.7,19,60.6,128.6], [169.66,167.6,2.5,49.6,21,61.1,133.4], [184,169.3,3,50.2,22,61.3,137.5],
+  [200,168.7,3.2,50.4,22,61.4,140.4], [222,166.4,3.2,50.4,22,61.4,141.5]
 ];
+plan_pts = [  // the sides where they are widest: x, half width
+  [0,0], [0.1,5], [0.61,10.5], [1.64,16], [3.18,21.2], [5.22,25.6], [7.79,29.4], [10.86,32.6], [14.96,35.8], [20.08,38.6],
+  [26.94,41.4], [41.59,46.4], [56.96,51.2], [79.5,56.3], [107.16,60], [142,62.2], [164.53,62.55], [184,62.6], [222,62.5]
+];
+wide_pts = [  // height at which they are widest
+  [0,46], [26.94,49], [79.5,56], [142,60], [184,62], [222,62]
+];
+foot_pts = [  // how far in they are at 13 in
+  [0,11], [26.94,12], [79.5,11.5], [184,12], [222,12]
+];
+bend_pts = [  // how suddenly they turn in below
+  [0,1.35], [79.5,1.35], [107.16,1.6], [142,2.1], [184,2.6], [222,2.6]
+];
+front_pts = [  // height, and how far back the front is there
+  [13,26], [15,24], [17,20.69], [20,15.16], [24,10.14], [28,6.76], [32,4.2], [36,2.25], [40,0.92],
+  [44,0.15], [47,0], [50,0.36], [54,1.74], [60,4.51], [70,10.04], [90,22.54], [130,44], [175,50]
+];
+
 zf    = s(z_floor);
 z_cb  = zf - floor_t;               // chassis underside, mm
 z_cbi = s_in(z_cb);
@@ -111,24 +68,57 @@ boss  = [5.2, 7.4, 5.0];            // shell screw blocks: width, inner edge fro
 x_scr = [104, 797];  y_scr = 9.6;   // shell screws: inches from the nose, mm from the center line
 
 // ================= Body =================
-n_half = 40;                        // points along each half of a cross-section
-function pw(v, p) = pow(abs(v), p);
-// Cross-section i, moved in by g mm. The top gives way lengthwise too, by as much as its slope asks for
-function slope(i, c) = let(a=stations[max(0,i-1)], b=stations[min(len(stations)-1,i+1)]) (b[c]-a[c])/(b[0]-a[0]);
-function ring_pts(i, g=0) = let(t=stations[i], gi=s_in(g), w=t[1]-gi*sqrt(1+pow(slope(i,1),2)), zt=t[4]-gi*sqrt(1+pow(slope(i,4),2)), zb=t[2]+gi, zm=t[3])
-  [for (j=[0:4*n_half-1]) let(a=j*90/n_half, c=cos(a), n=sin(a), up=n>=0, p=up?t[6]:t[5], h=up?zt-zm:zm-zb)
-    [s(t[0]), s(w*sign(c)*pw(c,2/p)), s(zm+h*sign(n)*pw(n,2/p))]];
-last = len(stations)-1;
-module skinned(g=0, from=0) {
-  m = 4*n_half;  r = [for (i=[from:last]) ring_pts(i, g)];  k = len(r);  end = [for (q=r[k-1]) [s(Lp), q[1], q[2]]];
-  pts = concat([for (q=r) each q], end);
-  polyhedron(pts, concat([[for (j=[0:m-1]) j]], [for (i=[0:k-1], j=[0:m-1]) each [[i*m+j, (i+1)*m+j, (i+1)*m+(j+1)%m], [i*m+j, (i+1)*m+(j+1)%m, i*m+(j+1)%m]]], [[for (j=[m-1:-1:0]) k*m+j]]), convexity=6);
-}
+// Smooth curves through these points. They never swing past a point, so flat stretches stay flat (Fritsch and Carlson's monotone cubic)
+function grad(t, i, c) = let(n=len(t)-1, h=function(k) t[k+1][0]-t[k][0], v=function(k) (t[k+1][c]-t[k][c])/h(k), end=function(a, b) let(d=((2*h(a)+h(b))*v(a)-h(a)*v(b))/(h(a)+h(b)))
+    d*v(a)<=0 ? 0 : v(a)*v(b)<=0 && abs(d)>3*abs(v(a)) ? 3*v(a) : d)
+  n==1 ? v(0) : i==0 ? end(0,1) : i==n ? end(n-1,n-2) : v(i-1)*v(i)<=0 ? 0 : let(p=2*h(i)+h(i-1), q=h(i)+2*h(i-1)) (p+q)/(p/v(i-1)+q/v(i));
+function grads(t) = [for (i=[0:len(t)-1]) [1, for (c=[1:len(t[0])-1]) grad(t,i,c)]];
+function smooth(t, g, x) = let(i=max(0,min(len(t)-2, len([for (r=t) if (r[0]<=x) 1])-1)), h=t[i+1][0]-t[i][0], u=max(0,min(1,(x-t[i][0])/h)))
+  t[i]*((1+2*u)*(1-u)*(1-u)) + g[i]*(h*u*(1-u)*(1-u)) + t[i+1]*(u*u*(3-2*u)) - g[i+1]*(h*u*u*(1-u));
+function steps(t, long) = concat([for (i=[0:len(t)-2]) let(a=t[i][0], b=t[i+1][0], n=ceil((b-a)/long(a)-.01)) for (k=[0:n-1]) a+(b-a)*k/n], [t[len(t)-1][0]]);
+up_g = grads(up_pts);  wide_g = grads(wide_pts);  foot_g = grads(foot_pts);  bend_g = grads(bend_pts);  front_g = grads(front_pts);
+function up_at(x) = smooth(up_pts, up_g, x);
+up = [for (x=steps(up_pts, function(x) x<76 ? 3.6 : x<150 ? 4.6 : 8)) up_at(x)];
+front = [for (z=steps(front_pts, function(z) z<56 ? 1.7 : z<112 ? 4 : 9)) smooth(front_pts, front_g, z)];
+hatch = 26.94;                                                // from the joint of the hatch on, x, the sides go straight back; before it they turn into the front
+plan_g = grads(plan_pts);
+turn_p = [for (p=plan_pts) if (p[0]<=hatch) p];               // round the front: steps by angle, as the curve starts out square to the middle
+turn_d = [for (n=len(turn_p)-1, i=0; i<=n; i=i+1) i==0 ? [0,1] : i==n ? unit(plan_g[n]) : let(a=turn_p[i]-turn_p[i-1], b=turn_p[i+1]-turn_p[i]) unit(a*norm(b)/norm(a)+b*norm(a)/norm(b))];
+plan_c = concat([for (i=[0:len(turn_p)-2]) let(a=turn_p[i], b=turn_p[i+1], c=ctrl(a,turn_d[i],b,turn_d[i+1]), n=ceil(acos(min(1,turn_d[i]*turn_d[i+1]))/facet_deg+.01))
+  for (j=[0:n-1]) let(t=j/n) a*(1-t)*(1-t)+c*2*t*(1-t)+b*t*t], [for (x=steps(plan_pts, function(x) x<100 ? 5 : 8)) if (x>=hatch) smooth(plan_pts, plan_g, x)]);
+// Lower body: x, half width; share of the setback in front; and the lean of the sides: how far in at the crease, height of the crease, of the widest point, how far in at 13 in, and how suddenly
+low = [for (p=plan_c) let(x=max(p[0],hatch), u=up_at(x), w=lookup(x,plan_c), c=p[0]<hatch ? p[1]/w : 1) [p[0], p[1], max(0,1-p[0]/hatch), (w-u[5])*c, u[6], smooth(wide_pts,wide_g,x)[1], smooth(foot_pts,foot_g,x)[1]*c, smooth(bend_pts,bend_g,x)[1]]];
+function pw(v, p) = pow(max(0,v), p);
+function at(t, x, c) = lookup(x, [for (r=t) [r[0], r[c]]]);
+function reach(a, b, c, r) = min(r*tan((180-acos(unit(a-b)*unit(c-b)))/2), .95*norm(a-b), .9*norm(c-b));      // from b to where its rounding starts
+function round_to(a, b, c, r, n) = let(u=unit(a-b), v=unit(c-b), k=u*v, h=reach(a,b,c,r), w=sqrt((1-k)/2))      // arc in the corner b
+  [for (i=[0:n]) let(q=i/n, m=(1-q)*(1-q)+2*q*(1-q)*w+q*q) (b+u*h)*((1-q)*(1-q)/m)+b*(2*q*(1-q)*w/m)+(b+v*h)*(q*q/m)];
+function mirrored(h) = concat(h, [for (i=[len(h)-1:-1:0]) if (h[i][1]>e) [h[i][0],-h[i][1],h[i][2]]]);
+// Upper body: a ring around each cross-section, from the middle of the top; inches
+function up_ring(q) = let(zs=q[1]-q[2], c=[q[3],zs], v=[q[5],q[6]]-c, l=norm(v), d=v/l, f=c+d*70, a=[.6*q[3],q[1]-q[2]*.36], h=reach(a,c,f,q[4]), far=max(1.15*l,h+14))       // the slanted side is divided, because it is twisted
+  mirrored([for (p=concat([for (i=[0:3]) let(y=.6*q[3]*i/4) [y, q[1]-q[2]*pow(y/q[3],2)]], round_to(a, c, f, q[4], 10), [for (i=[1:6]) c+d*(h+(far-h)*i/6)], [c+d*far+[30,-8], c+d*far+[30,-160], [8,-160]])) [q[0],p[0],p[1]]]);
+// Lower body: its outline in plan at height z. lean: how far in the side is there
+function lean(r, z) = z>r[5] ? let(t=min(1.6, (z-r[5])/(r[4]-r[5]))) r[3]*(t<1 ? pow(t,1.35) : 1+1.35*(t-1)) : r[6]*pow((r[5]-z)/(r[5]-13), r[7]);
+function setback(z) = lookup(z, front);
+low_all = concat(low, [[Lp, for (c=[1:7]) low[len(low)-1][c]]]);
+function low_half(z) = [for (r=low_all) [r[0]+setback(z)*r[2], r==low_all[0] ? 0 : max(.6*r[1],r[1]-lean(r,z)), z]];
+function low_ring(z) = let(h=low_half(z)) concat(h, [for (i=[len(h)-1:-1:1]) [h[i][0],-h[i][1],z]]);
+up_all = concat(up, [[Lp, for (c=[1:6]) up[len(up)-1][c]]]);
+up_rings  = [for (q=up_all) up_ring(q)];
+low_rings = [for (q=front) low_ring(q[0])];
+// The rings moved in by g mm, square to the surface, but each within its own plane: a is the axis that stays
+function shrunk(rings, g, a) = g==0 ? rings*s(1) : let(k=len(rings), m=len(rings[0]), gi=s_in(g)) [for (i=[0:k-1]) [for (j=[0:m-1])
+  let(du=rings[min(k-1,i+1)][j]-rings[max(0,i-1)][j], dv=rings[i][(j+1)%m]-rings[i][(j+m-1)%m], q=cross(du,dv), n=a==2 && rings[i][j][0]>Lp-1 ? [0,q[1],0] : q, f=a==0 ? n[1]*n[1]+n[2]*n[2] : n[0]*n[0]+n[1]*n[1], l=norm(n))
+    (rings[i][j]+[a==0 ? 0 : n[0], n[1], a==0 ? n[2] : 0]*(gi*l/max(f,1e-9)))*s(1)]];
+module loft(r) let(k=len(r), m=len(r[0])) polyhedron([for (q=r) each q], concat([[for (j=[0:m-1]) j]],
+  [for (i=[0:k-2], j=[0:m-1]) each [[i*m+j, (i+1)*m+j, (i+1)*m+(j+1)%m], [i*m+j, (i+1)*m+(j+1)%m, i*m+(j+1)%m]]], [[for (j=[m-1:-1:0]) (k-1)*m+j]]), convexity=6);
+module upper(g=0, from=0) loft(shrunk([for (k=[from:len(up_rings)-1]) let(r=up_rings[k]) [for (i=[len(r)-1:-1:0]) r[i]]], g, 0));
+module lower(g=0) let(whole=abs(g)<.33, n=len(low_all), m=len([for (r=low_all) if (r[0]<hatch-.01) 1]))              // moved farther than that, only from the hatch on: the nose is solid
+  loft(shrunk([for (r=low_rings) let(q=whole ? r : concat([[hatch,0,r[0][2]]], [for (i=[m:len(r)-1]) if (i<len(r)-m+1) r[i]])) [for (i=[len(q)-1:-1:0]) q[i]]], g, 2));
+module skinned(g=0, from=0) intersection() { upper(g, from); lower(g); }                        // from: leave out this many stations in front; the inside does not need them
 // The body moved out by g, above height zb (mm)
 module body(g=0, zb=s(z_sill)) intersection() { skinned(-g); translate([-5,-50,zb]) cube([400,100,100]); }
-// How wide the body is at a height, at station i
-function half_at(i, z) = let(t=stations[i], up=z>=t[3], p=up?t[6]:t[5], h=up?t[4]-t[3]:t[3]-t[2]) t[1]*pow(1-pow(min(1,abs(z-t[3])/h),p),1/p);
-sill_y = [for (i=[0:last]) if (stations[i][0]>=x_seam-1) [stations[i][0], half_at(i, z_sill)]];
+sill_y = [for (q=low_half(z_sill)) if (q[0]>=x_seam-6) [q[0],q[1]]];                       // half width at the bottom edge of the shell
 // Inside of the shell in plan, below the floor: what the chassis has to pass through. c: how far inside of that
 module plan(c=0) intersection() {
   offset(delta=-wall-c) polygon(concat([for (q=sill_y) [s(q[0]),-s(q[1])]], [[s(Lp),-s(sill_y[len(sill_y)-1][1])],[s(Lp),s(sill_y[len(sill_y)-1][1])]], [for (i=[len(sill_y)-1:-1:0]) [s(sill_y[i][0]),s(sill_y[i][1])]]));
@@ -142,7 +132,7 @@ module at_end(i) if (i==0) children(); else translate([s(Lp),0,0]) mirror([1,0,0
 z_pan = 143;  y_pan = 36;  rise = 30;
 module above_2d(up=0) translate([0,up]) scale(s(1)) let(w=70, zw=z_pan-(w-y_pan)*tan(rise)) polygon([[w,190],[-w,190],[-w,zw],[-y_pan,z_pan],[y_pan,z_pan],[w,zw]]);
 module room(g=0) difference() {                              // inside of the shell above the floor
-  intersection() { skinned(wall+g); inch([x_fr,x_re], [-80,80], [z_floor,190]); }
+  intersection() { skinned(wall+g, len([for (q=up) if (q[0]<70) 1])); inch([x_fr,x_re], [-80,80], [z_floor,190]); }
   along([0,Lp]) above_2d(-g);
 }
 module cavity() {
@@ -154,39 +144,71 @@ module cavity() {
 // ================= 2D outlines =================
 module door_2d() rbox(207.5, 229.5, z_floor-3, 132.6, 2);
 rails = [203, 233.5];
-module side_win_2d(g=0) offset(delta=g) offset(s(2)) offset(delta=-s(2)) polygon([[114,123],[112.5,130],[118,135.5],[141,142],[146,134]]*s(1));             // [P]
-module belt_2d() polygon([[60,107],[172,149.5],[182,141.5],[30,78]]*s(1));                                              // dark blue band   [D]
-module panes_2d(g=0) for (k=[-1,1]) scale([1,k]) offset(delta=g) offset(s(3)) offset(delta=-s(3)) polygon([[74,2.6],[127,2.6],[126,34],[74,40]]*s(1));   // windshield, from above  [D][P]
+module side_win_2d(g=0) offset(delta=g) offset(s(1)) offset(delta=-s(1)) polygon([[147.2,138.3],[129.4,138],[121.3,131.8],[120.7,118.3],[147.1,128.2]]*s(1));             // [P]
+glass_x = [67.5,109.5];                                       // the windshield, from its lower to its upper edge
+module panes_2d(g=0) for (k=[-1,1]) scale([1,k]) offset(delta=g) offset(s(1.5)) offset(delta=-s(1.5)) polygon([[glass_x[0],3],[glass_x[1],3],[glass_x[1],36],[glass_x[0],33.5]]*s(1));   // from above  [P]
+module bent_2d(p, w) line_2d(concat([for (i=[0:len(p)-2], t=[0:.25:.8]) let(a=p[max(0,i-1)], b=p[i], c=p[i+1], d=p[min(len(p)-1,i+2)]) (b*2+(c-a)*t+(a*2-b*5+c*4-d)*(t*t)+(b*3-a-c*3+d)*(t*t*t))/2], [p[len(p)-1]]), w);       // a line bent smoothly through the points
+module line_2d(p, w=.36) for (i=[0:len(p)-2]) hull() for (q=[p[i],p[i+1]]) translate(q*s(1)) circle(d=w, $fn=12);
 module diamond(d, h) rotate([0,-90,0]) rotate(45) translate([0,0,h/2-e]) cube([d,d,h], center=true);
 
-// ================= Nose cone =================
-pegs = [[-9, 62], [9, 62], [0, 88]];                          // y in mm, z in inches: they set the cone on the shell
-lamps = [[-25.7,100], [-9.8,100.8], [9.8,100.8], [25.7,100]];                                        // y, z   [D]
+// ================= Nose =================
+// It ends at the joint in front of the sand hatch and under the lip below the windshield. The lip, and a wedge under it, belong to the shell; the wedge's
+// underside slopes at 45 degrees or more, so that neither part needs supports
+pegs = [[-9.5, 58], [9.5, 58], [0, 72]];                      // y in mm, z in inches: they set the nose on the shell
+lamps = [[-23.2,94.3], [-7.9,94.4], [7.9,94.4], [23.2,94.3]];                                        // y, z   [P]
+lip = [[60,104],[69,105.6],[x_seam,107.3]];                   // lower edge of the lip, from the side   [P]
+module wedge(g=0) translate([0,0,g]) hull() for (k=[-1,1]) scale([1,k,1]) {
+  for (p=[[60,0,104],[60,36,104],[56,0,108],[56,34,108],[68.5,41.4,105.5],[68.5,45.8,110],[x_seam+1,46.7,107.5],[x_seam+1,53,113.8],[x_seam+1,0,83.5],[x_seam+1,27,83.5]])
+    for (z=[p[2],130]) translate([p[0],p[1],z]*s(1)) cube(e);
+}
+module front_cut(d=.3) difference() { children(); skinned(d); }                                      // engraves the children into the surface
 module nose_all() difference() {
   union() {
-    intersection() { skinned(); inch([-1,x_seam], [-80,80], [0,130]); }
+    difference() { intersection() { skinned(); inch([-1,x_seam], [-80,80], [0,130]); } wedge(); }
     plow();
   }
-  // hatch over the coupler: only its joints
-  difference() {
-    union() { inch([31.5,33], [-80,80], [0,82]);  difference() { inch([-1,33], [-80,80], [80.6,82]); } }
-    skinned(.3);
+  front_cut(.32) {
+    translate([s(26.6),-50,0]) cube([.42,100,s(80)]);                                                // joint all round the hatch over the coupler
+    both_sides() { bent_2d([[27.2,70],[29.2,66],[30,58],[29.2,51],[27.2,46]], .3);                   // the panels beside it
+      line_2d([[66,33.8],[68.5,24],[70.5,13]], .36);                                                 // joint in the skirts
+      ring(.32) offset(.5) ditch_2d(); }                                                             // frames of the ditch lights
+    translate([0,0,s(68)]) linear_extrude(s(57)) {                                                   // only the hood: lower down this would come out at the belly
+      for (k=[-1,1]) scale([1,k]) line_2d([[26.8,34.4],[61,36.2]], .36);                             // joints beside it
+      line_2d([[44.4,-35],[44.4,35]], .3);                                                           // lower edge of the panel with the headlights
+    }
+    for (l=lamps) translate([s(35),s(l[0]),s(l[1])]) rotate([0,90,0]) difference() { cylinder(d=s(8.6)+1.3, h=s(25)); translate([0,0,-1]) cylinder(d=s(8.6)+.5, h=20); }      // rims of the headlights
   }
-  for (l=lamps) {                                                                                    // headlights: bores with a lens at the bottom
-    translate([s(62.5),s(l[0]),s(l[1])]) rotate([0,-90,0]) difference() { cylinder(d=s(10.5), h=20); translate([0,0,-s(3)]) sphere(d=s(12)); }
+  for (l=lamps) translate([0,s(l[0]),s(l[1])]) rotate([0,90,0]) {                                    // headlights: bores with a lens at the bottom
+    difference() { translate([0,0,s(40)]) cylinder(d=s(8.6), h=s(15.5)); translate([0,0,s(57)]) sphere(d=s(10)); }
   }
   difference() {                                                                                     // ditch lights: sunk, with a lens
-    both_sides() offset(s(1.5)) offset(delta=-s(1.5)) polygon([[43,40],[59,48],[62.5,46],[61,38.5]]*s(1));
+    both_sides() ditch_2d();
     skinned(.8);
-    for (k=[-1,1]) side(k) translate([s(58),s(51),s(42.8)]) rotate([90,0,0]) cylinder(d=s(5.5), h=4, center=true);
+    for (k=[-1,1]) side(k) translate([s(59.5),s(50),s(43.2)]) rotate([90,0,0]) cylinder(d=s(6), h=5, center=true);
   }
 }
+module ditch_2d() offset(s(2.4)) offset(delta=-s(2.4)) polygon([[42.2,36.6],[41.8,40.5],[44,43],[57.5,49],[62,47.6],[64.6,41.4],[62.4,37.6],[45,35.2]]*s(1));              // [P]
 module nose() difference() {
   nose_all();
   for (p=pegs) translate([s(x_seam)+e,p[0],s(p[1])]) diamond(3.3, 3.6);
 }
-module plow_2d() polygon([[34,40],[36,44],[60,48],[88,48],[88,-48],[60,-48],[36,-44],[34,-40]]*s(1));
-module plow() intersection() { translate([0,0,s(5.5)]) linear_extrude(s(10)) plow_2d();  inch([30,x_seam], [-60,60], [0,40]); }
+// The plow, measured in four photos: a deep blade, bowed a little and with chamfered corners, held by a bolted bracket at each end; behind them the lower edge
+// steps up to shallow wings, which lean in toward the rail and end in a slope [P]. Hollow behind the blade. It prints standing on the joint: nothing overhangs
+module spots(p, g=0) hull() for (q=p, k=[-1,1]) translate([q[0]*s(1), k*max(0,q[1]*s(1)-g), q[2]*s(1)]) cube(e, center=true);
+plow_up = 14.5;                                               // its top, inside the body
+module plow() {
+  difference() {
+    union() {
+      spots([[40,0,4.4],[42,27.6,4.4],[47.5,31.5,4.4],[50.6,36.2,4.6],[53.9,36.6,8.2], [37,0,plow_up],[39.8,29,plow_up],[46.5,33.2,plow_up],[50.6,36.9,plow_up],[53.9,37.3,plow_up]]);
+      spots([[50.6,36.4,8.2],[75,37.4,7.8],[x_seam,39.4,12.4], [50.6,36.9,plow_up],[x_seam,39.6,plow_up]]);
+    }
+    spots([[50.5,30,3],[56,34,3],[x_seam+1,36,3], [56,28,10.5],[x_seam+1,35.5,10.5]], 1.1);
+  }
+  for (k=[-1,1]) {                                            // brackets, and their bolts
+    hull() for (z=[4.4,12.6], q=[[47.6,31.3+(z-4.4)*.18],[50.2,35.8+(z-4.4)*.07]]) translate([s(q[0]),k*s(q[1]),s(z)]) sphere(d=.75, $fn=8);
+    for (z=[6.4,10.6], t=[.25,.8]) translate([s(47.4+3.1*t),k*(s(31.4+4.5*t+(z-4.4)*.12)+.25),s(z)]) sphere(d=.7, $fn=10);
+  }
+}
 
 // ================= Shell =================
 z_deck = 150;                                                 // floor of the open part of the roof, between the side fairings  [P]
@@ -228,18 +250,26 @@ module trim() {
       along([190,Lp-3]) for (k=[-1,1]) translate([k*s(62)-2,s(142)-.25]) square([4,.5]);            // edge between the side and the fairings
       both_sides() ring(line) door_2d();
       along([Lp-4,Lp]) square(200, center=true);
+      both_sides() vent_2d();
     }
   }
+  intersection() { body(.42); both_sides() polygon([[50,104],[60,104],[69,105.6],[x_seam,107.3],[88,109.6],[80,109.8],[71,108.7],[64.5,107.4],[50,107.4]]*s(1)); }          // the lip, tapering out toward the rear   [P]
   intersection() { body(.6); both_sides() for (x=rails) translate([s(x)-.35,s(64)]) square([.7,s(51)]); }    // handrails
   intersection() { body(relief); both_sides() for (x=[592,650]) rbox(x-7, x+27, 41, 49, 1); }
 }
+module vent_2d() for (i=[0:5]) translate([s(195),s(148.6)+i*.55]) square([s(15),.3]);                 // louvers beside the cab's roof   [P]
 module seams() difference() {                                 // engraved: joints between the panels, and hatches
   union() {
+    linear_extrude(s(180)) {
+      for (k=[-1,1]) scale([1,k]) { line_2d([[66,35.6],[113,38.8]], .3); line_2d([[113.5,39],[137,40.6],[165,42],[183.5,42.3]], .3); }        // frame of the windshield, and strips along the roof
+      line_2d([[113,-38.8],[113,38.8]], .3);
+      line_2d([[165,-17],[138,-17],[138,17],[165,17]], .28);
+    }
     inch([183.5,184.9], [-80,80], [0,142]);
     inch([686,687.4], [-80,80], [0,142]);  inch([805,806.4], [-80,80], [0,157]);
-    both_sides() { ring(-.4) offset(s(2)) offset(delta=-s(2)) polygon([[68,56.6],[96.5,56.6],[96.5,90],[68,85.5]]*s(1));                   // sand hatches
-      for (q=[[72.5,71],[113,91]]) translate([s(q[0]),s(q[1])]) difference() { circle(d=s(7)); circle(d=s(7)-.8); }
-      ring(-.4) polygon([[88,111],[92,120],[107,127],[107,118.5]]*s(1));  ring(-.4) rbox(770, 783, 104, 119, 1.5); }
+    both_sides() { ring(-.4) offset(s(2)) offset(delta=-s(2)) polygon([[70,54],[107.6,56.6],[106.5,86.9],[70,78.6]]*s(1));                   // sand hatches: in front they end at the joint
+      for (q=[[85,68.5],[113,91]]) translate([s(q[0]),s(q[1])]) difference() { circle(d=s(7)); circle(d=s(7)-.8); }
+      ring(-.4) polygon([[100,112.6],[100.7,120],[117.6,125.6],[118.4,117.4]]*s(1));  ring(-.4) rbox(770, 783, 104, 119, 1.5); }
     for (x=[320,430,520,600,700]) inch([x,x+1.4], [-80,80], [143.5,190]);
   }
   body(-.3, 0);
@@ -264,12 +294,13 @@ module rear_frame() intersection() {                          // frame of the di
 module shell() difference() {
   union() {
     difference() {
-      union() { intersection() { union() { body(); trim(); } inch([x_seam,Lp], [-80,80], [z_sill,200]); } }
+      intersection() { union() { body(); trim(); } union() { inch([x_seam,Lp], [-80,80], [z_sill,200]); wedge(.12); } }
       cavity();
       seams();
       roof_cut();
       along([box_x[0],box_x[1]]) difference() { translate([-50,s(143)]) square([100,50]); box_2d(); }
-      intersection() { linear_extrude(100) panes_2d(); inch([x_fr+.5,180], [-80,80], [90,200]); }    // windshield
+      intersection() { linear_extrude(100) panes_2d(); inch([x_fr,180], [-80,80], [90,200]); }       // windshield
+      difference() { intersection() { linear_extrude(100) panes_2d(); inch([60,x_fr+1], [-80,80], [90,200]); } skinned(1.5); }          // in front of the cab's wall it is a sunk panel, like the top of the desk behind the glass
       difference() { linear_extrude(100) panes_2d(.4); body(-.3, 0); }
       both_sides() side_win_2d();  difference() { both_sides() side_win_2d(.45); body(-.3, 0); }
       difference() { both_sides() door_2d(); body(-.5, 0); }
@@ -340,7 +371,6 @@ module chassis() difference() {
       translate([s(Lp)-15,-5.2,z_coup]) cube([15,10.4,z_cb-z_coup+.2]);                              // coupler pad
     } }
     skirts();
-    intersection() { translate([0,0,s(5.5)]) linear_extrude(s(10)) plow_2d();  inch([x_seam+.9,100], [-60,60], [0,40]); }
   }
   for (t=trucks) translate([s(t),0,z_piv-1]) cylinder(d=screw_pilot, h=4.7);
   translate([x_coup,0,z_coup-1]) cylinder(d=screw_pilot, h=screw_l+.2-coup_t+1);
@@ -363,8 +393,8 @@ module cab_seat(y) at_floor(140) translate([0,s(y),0]) {
 }
 module furniture() {
   at_floor() {
-    hull() { translate([s(73),-20,0]) cube([s(14),40,s(33)]);  translate([s(73),-20,0]) cube([s(20),40,s(24)]); }          // desk across the cab, under the windshield
-    for (y=[-24,24]) translate([s(80),s(y-13),s(20)]) cube([s(6),s(26),s(17)]);                                        // instruments
+    hull() { translate([s(86),-20,0]) cube([s(14),40,s(33)]);  translate([s(86),-20,0]) cube([s(20),40,s(24)]); }          // desk across the cab, under the windshield
+    for (y=[-24,24]) translate([s(92),s(y-13),s(20)]) cube([s(6),s(26),s(17)]);                                        // instruments
   }
   for (y=[-24,24]) cab_seat(y);
   at_floor(184) for (k=[-1,1]) side(k) translate([0,s(11),0]) cube([part_t,yw,45]);                                  // rear wall of the cab, with a doorway

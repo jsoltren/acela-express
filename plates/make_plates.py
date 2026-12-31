@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Writes the Bambu Studio project Acela_plates.3mf for the X1C: six plates, from which the whole train is printed.
+"""Writes two Bambu Studio projects for the X1C. Either one prints the whole train:
 
     python3 plates/make_plates.py [settings.3mf]
 
-Power car: everything for one, on one plate. Coaches: a plate for the body of each type, with its interior, and one for the chassis with trucks and
-wheels, which all four types share. A coach is too long for shell and chassis to lie side by side, and they have different colors.
+Acela_one_plate_per_car.3mf: five plates, each with everything for one car, for one print a night. A coach's shell is too long for the whole chassis to
+lie beside it, so there the chassis comes in two pieces that interlock, and a plate over the joint.
+Acela_plates.3mf: six plates. Coaches: one for the body of each type, with its interior, and one for the chassis in one piece with trucks and wheels, which
+all four types share. The chassis in one piece is the stronger one, and body and chassis can have different colors. The power car's plate is the same in both.
 settings.3mf: a project saved by Bambu Studio for the X1C, 0.4 nozzle, "0.12mm Fine" and Bambu PLA Basic, to take the
 printer, filament, and process settings from; normally the project being replaced. Needs numpy. It stops if two parts,
 or a part and the edge, come too close. RESEARCH.md, "Plates", has the reasons for the numbers. After the
@@ -32,13 +34,23 @@ CHASSIS = dict(brim_width=4.5, brim_type='outer_only')
 # the STLs, falling to the right. A chassis may lie on the purge lines at the front: its underside here is the floor, which the interior covers.
 BODY = {'shell': (2, [(128, 136.5)]), 'interior front': (-43, [(181, 187)]), 'interior rear': (-43, [(79, 81)])}
 PLACES = {
-    'power car': {'shell': (45, [(128, 230)]), 'chassis': (45, [(133, 184)]), 'interior': (45, [(133, 142)]), 'nose': (0, [(30, 101)]), 'truck': (0, [(76, 104), (124, 104)]),
+    'power car': {'shell': (45, [(128, 230)]), 'chassis': (45, [(133, 184)]), 'interior': (45, [(133, 142)]), 'nose': (0, [(30, 99.5)]), 'truck': (0, [(76, 104), (124, 104)]),
                   'wheels': (0, [(166, 104), (202, 104)]), 'axle': (0, [(227, 112), (242, 112), (227, 97), (242, 97)]),
                   'pantograph down': (0, [(38, 60)]), 'pantograph up': (0, [(78, 57)]), 'coupler bar 8': (0, [(122, 74)]), 'coupler hooks 8': (0, [(122, 56)])},
     **{c: BODY for c in ('business', 'end', 'first', 'cafe')},
     'chassis': {'chassis': (2, [(128, 128)]), 'truck': (0, [(204, 228), (204, 188)]), 'wheels': (0, [(156, 228), (226, 152)]), 'axle': (0, [(112, 238), (127, 238), (112, 223), (228, 130)]),
                 'coupler bar 5': (0, [(30, 118)]), 'coupler bar 8': (0, [(30, 104)]), 'coupler bar 11': (0, [(32, 90)]), 'coupler hooks 8': (0, [(34, 70)])},
 }
+# The other project: everything for one car on one plate, a night's print. The chassis is in two pieces there. at() gives a place by the distance along
+# the shell, from the back left, and across it, toward the front left, both from the middle of the bed
+def at(along, across, tilt=np.radians(43)):
+    c, n = np.cos(tilt), np.sin(tilt); return 128 + along * c - across * n, 136.5 - along * n - across * c      # turned a little and moved back, to keep the shell off the purge lines
+def one_car(front, rear):
+    """front, rear: lengths of the halves of the interior. The longer one lies next to the shell."""
+    a, b = ('front', 'rear') if front > rear else ('rear', 'front'); long, short = max(front, rear), min(front, rear)
+    return {'shell': (2, [at(0, 0)]), 'chassis rear': (2, [at(-32, 44.8)]), 'chassis front': (2, [at(-6, 87.6)]), f'interior {a}': (-43, [at(114 - long/2, -43.5)]), f'interior {b}': (-43, [at(78.7 - short/2, -83.2)]),
+            'truck': (-43, [at(-6, 125.2), at(12, -119)]), 'wheels': (-43, [at(-68.5, -40), at(-96, -40)]), 'axle': (0, [at(66, 38), at(66, 53), at(81, 38), at(81, 53)]),
+            'coupler bar 8': (-43, [at(106, 30)]), 'coupler hooks 8': (-43, [at(106, 46)]), 'splice': (47, [at(-22, -116.2)])}
 PLATES = {'power car': 'Power car (print 2)', 'business': 'Business class body (print 3)', 'end': 'End Business class body', 'first': 'First class body', 'cafe': 'Cafe car body',
           'chassis': 'Coach chassis, trucks, wheels (print 6)'}
 
@@ -118,6 +130,9 @@ def parts(plate):
                 ('pantograph down', load('pantograph_down'), SMALL, None), ('pantograph up', load('pantograph_up'), SMALL, None), *couplers(8)]
     if plate == 'chassis':
         return [('chassis', load('chassis'), CHASSIS, None), ('truck', load('truck'), NONE, None), *wheels('wheels_hollow'), *couplers(5, 8, 11)]
+    if plate.startswith('whole '):
+        c = plate[6:]; return parts(c) + [('chassis front', load('chassis_front'), CHASSIS, None), ('chassis rear', load('chassis_rear'), CHASSIS, None), ('splice', load('splice'), NONE, None),
+                                          ('truck', load('truck'), NONE, None), *wheels('wheels_hollow'), *couplers(8)]
     return [('shell', load(f'shell_{plate}'), SHELL, enforcer(shell_boxes(False))), ('interior front', load(f'interior_{plate}_front'), OUTER, None), ('interior rear', load(f'interior_{plate}_rear'), OUTER, None)]
 
 # --- checks: how far apart the parts are
@@ -163,7 +178,7 @@ def check(placed):
             side = min(what.min(), BED - what.max())
             assert side >= limit, (n, 'is too near the edge', side)
         assert gap(hull(everything), box(CORNER)) > 1, (n, 'is in the corner that cannot be printed')
-        assert n == 'chassis' or gap(ls[0], box(LINES)) > 1, (n, 'is on the purge lines')
+        assert n.startswith('chassis') or gap(ls[0], box(LINES)) > 1, (n, 'is on the purge lines')
         for m, brim2, ms in placed[:i]:
             assert min(gap(a, b) for a, b in zip(ls, ms)) > 1.4, (n, 'touches', m)
             g = gap(ls[0], ms[0]) - brim - brim2
@@ -251,5 +266,8 @@ def write(cars, title, settings, out):
     print(out, Path(out).stat().st_size)
 
 if __name__ == '__main__':
-    out = HERE / 'Acela_plates.3mf'
-    write(PLATES, 'Amtrak Acela Express, HO scale', sys.argv[1] if len(sys.argv) > 1 else out, out)
+    base = sys.argv[1] if len(sys.argv) > 1 else HERE / 'Acela_plates.3mf'
+    write(PLATES, 'Amtrak Acela Express, HO scale', base, HERE / 'Acela_plates.3mf')
+    for c in ('business', 'end', 'first', 'cafe'): PLACES['whole ' + c] = one_car(*(np.ptp(load(f'interior_{c}_{h}')[0][:, 0]) for h in ('front', 'rear')))
+    write({'power car': PLATES['power car'], 'whole business': 'Business class (print 3)', 'whole end': 'End Business class', 'whole first': 'First class', 'whole cafe': 'Cafe car'},
+          'Amtrak Acela Express, HO scale, one plate per car', HERE / 'Acela_plates.3mf', HERE / 'Acela_one_plate_per_car.3mf')

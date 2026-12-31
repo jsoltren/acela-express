@@ -24,27 +24,28 @@ MEANING = {SEEN: 'Identified: clear from the data sheet or photos', LIKELY: 'Lik
 COACH = [
  ('1', 47, 33, 'Shell screw, 4 places', 'M2 x 6, up into the blocks in the shell', MODEL, -92),
  ('2', 24, 0, 'Coupler pad and screw, both ends', 'M2 x 6 through a coupler_bar or coupler_hook', MODEL, 92),
- ('3', 159, 0, 'Socket for the truck, and screw', 'Both trucks. M2 x 6; the truck turns in it', MODEL, -92),
+ ('3', 159, 0, 'Socket for the truck, and screw', 'Both trucks. M2 x 6; the truck turns in it', MODEL, 92),
  ('4', 159, -42, 'Seat of an air spring, 4 places', 'The bellows are on the truck. They do not touch', LIKELY, -92),
  ('5', 62, 60, 'Skirt at the end', 'Dark gray, with the round marker light by the door', SEEN, 92),
  ('6', 292, 24, 'Box', '', UNKNOWN, 92), ('7', 370, 26, 'Box with louvers', '', UNKNOWN, 92), ('8', 462, 26, 'Box', '', UNKNOWN, 92),
  ('9', 536, 24, 'Box', '', UNKNOWN, 92), ('10', 621, 26, 'Box with louvers', '', UNKNOWN, 92), ('11', 725, 24, 'Box', '', UNKNOWN, 92),
  ('12', 516, 0, 'Center spine and ribs', 'Stiffen the floor, and carry the skirts', MODEL, -92),
- ('13', 600, -60, 'Side skirt in panels', 'Joints and latches after the data sheet', SEEN, -92),
+ ('13', 476, -30, 'Where the two-piece chassis is cut', 'Fingers and a plate in a solid block join it', MODEL, -92),
+ ('14', 600, -60, 'Side skirt in panels', 'Joints and latches after the data sheet', SEEN, -92),
 ]
 POWER = [
  ('1', 104, 33, 'Shell screw, 4 places', 'M2 x 6, up into the blocks in the shell', MODEL, 92),
  ('2', 803, 0, 'Coupler pad and screw, rear only', 'M2 x 6 through a coupler_bar or coupler_hook', MODEL, 92),
  ('3', 219.8, 0, 'Socket for the truck, and screw', 'Both trucks. M2 x 6; the truck turns in it', MODEL, 92),
  ('4', 219.8, -42, 'Seat of the springs, 4 places', 'The springs are on the truck. They do not touch', LIKELY, -92),
- ('5', 78, 0, 'Pilot', 'Goes on under the nose cone', SEEN, -92),
+ ('5', 84, 0, 'Front edge', 'The nose cone, with the plow, ends here', MODEL, -92),
  ('6', 118, -48, 'Belly behind the nose', 'Solid. The red stripe falls across it: silver above', SEEN, -92),
  ('7', 342, 26, 'Box', '', UNKNOWN, 92), ('8', 425, 26, 'Box with louvers', '', UNKNOWN, 92), ('9', 512, 26, 'Box', '', UNKNOWN, 92),
  ('10', 440, 0, 'Center spine and ribs', 'Stiffen the floor, and carry the skirts', MODEL, -92),
  ('11', 520, -60, 'Side skirt in panels', 'After the data sheet', SEEN, -92),
 ]
 ROOF = [
- ('1', 112, 0, 'Windshield', 'Two panes. Clear sheet from inside', SEEN, 92), ('2', 160, 20, 'Hood with the road number', 'Decal H', SEEN, -92),
+ ('1', 98, 14, 'Windshield', 'Two panes. Clear sheet from inside', SEEN, 92), ('2', 128, 6, 'Road number', 'Decal T or H', SEEN, -92),
  ('3', 247, 6, 'Insulators, 4', 'Brown', SEEN, 92), ('4', 407, 0, 'Housing of the cooling equipment', 'Joints between its panels engraved', LIKELY, 92),
  ('5', 407, 45, 'Air grilles, both sides', 'Dark', SEEN, -92), ('6', 595, 20, 'Pegs for a pantograph, knee forward', 'Four insulators', SEEN, 92),
  ('7', 710, 20, 'Pegs for a pantograph, knee to the rear', 'Same pattern: either pantograph fits either place', SEEN, 92),

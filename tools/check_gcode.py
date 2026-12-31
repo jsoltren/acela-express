@@ -69,7 +69,7 @@ def bridges(lines, under):
                 if (b - a) * .1 > LONG: yield (b - a) * l / len(t), x[(a + b) // 2], y[(a + b) // 2]
 
 def main(path, plate='1', png=None):
-    info = zipfile.ZipFile(path).read('Metadata/slice_info.config').decode().split('<plate>')[int(plate)]
+    info = next(p for p in zipfile.ZipFile(path).read('Metadata/slice_info.config').decode().split('<plate>')[1:] if f'key="index" value="{plate}"' in p)       # not all plates need to be sliced
     get = lambda k: float(re.search(rf'key="{k}" value="([^"]*)"', info).group(1))
     layers = read(path, plate); before = []; grams = 0.; last = 0.
     for z, lines in layers:

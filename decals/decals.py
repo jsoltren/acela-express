@@ -4,14 +4,16 @@
     python3 decals/decals.py                    # all eight cars of one real train. Needs pycairo
     python3 decals/decals.py cafe 3316          # one car: power, first, business, end or cafe, and its number
 
-Writes decals/Acela_<car>_<number>.pdf, four US Letter pages, to print at 100%:
-1 for clear film, 2 for white film, 3 where everything goes, 4 painting and order of work.
+Writes decals/Acela_<car>_<number>.pdf, four US Letter pages, five for a power car, to print at 100%:
+1 for clear film, 2 for white film, 3 where everything goes, 4 the front of the power car, last painting and order of work.
 
 Drawing units are prototype inches. u runs from left to right along a side as you look at it, z is the height above the rail.
 All lettering is drawn as outlines, so the PDF does not depend on fonts. The drawing functions are those of the Amfleet project.
 """
 import math, os, re, sys
 import cairo
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import nose as N
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MM = 72 / 25.4
@@ -33,6 +35,7 @@ RED, INK, WHITE, SLATE = (.78, .08, .14), (.07, .07, .08), (1, 1, 1), (.24, .27,
 TEAL, NAVY, GREEN, DARK, GOLD = (.0, .43, .56), (.12, .17, .36), (.20, .62, .20), (.06, .28, .48), (.96, .68, .22)
 WORD, SKY, DEEP = (.14, .22, .40), (.05, .68, .86), (.02, .32, .55)
 SILVER, GRAY, GLASS = (.80, .81, .82), (.30, .32, .35), (.22, .25, .28)
+BLUE, HOOD, FRAME = (.10, .22, .47), (.17, .20, .25), (.05, .055, .065)     # front of the power car: band, around the windshield, window frames
 FONT = "Lato"                                     # nearest free font to the lettering of the real train
 
 
@@ -156,8 +159,8 @@ def acela(p, x, z, w, h):
 def amtrak(p, x, z, h): p.text(x, z, h, "Amtrak", RED, "Nimbus Sans", squeeze=.92)
 
 
-# The red stripe. On the power car it falls away toward the nose: x from the nose, and the middle of the stripe
-STRIPE = [(-1, 25), (7, 25.6), (25, 30), (62, 35.8), (95, 39.3), (143, 42.5), (160, 42.5), (LP, 42.5)]
+# The red stripe. On the power car it falls away toward the nose, and runs round it: x from the nose, and the middle of the stripe
+STRIPE = [(p[0], (a+b)/2) for p, a, b in N.RED] + [(108, 41), (143, 42.5), (LP, 42.5)]
 
 
 def art(c, car, num, k, stripes=True):
@@ -174,6 +177,45 @@ def art(c, car, num, k, stripes=True):
     for u in (n0, n1): p.text(u, 125.5, 5.4, str(num), SLATE)
     amtrak(p, am, 54.5, 6.2)
     if stripes: p.bar(2, LB-2, SILL, SILL+3, RED)
+
+
+def front_number(p, x, z, num, col=WHITE):
+    """The number on the hood: tall and narrow, as it is read at a low angle."""
+    c = p.c; a, b = p.f(x, z); c.save(); c.translate(a, -b); c.scale(1, 14.6/10); Pen(c).text(0, 0, 10, str(num), col, bold=True, width=23); c.restore()
+def hood(p, holes=True):
+    """Blue band across the hood, laid out flat, from its curved lower edge up to the lip below the windshield. (0, 0) is the middle of the upper edge."""
+    v = lambda y, z: N.along(N.x_at(abs(y), z)) - N.along(60); g = N._smooth([(-y, z) for x, y, z in N.BAND[2:0:-1]] + [(y, z) for x, y, z in N.BAND[:7]])
+    low = [(y, v(y, g(y)[0])) for y in (0, 4, 8, 12, 16, 20, 24, 27, 30, 33, 35)]; edge = [(N.lerp(N.ROOF, x), N.along(x)-N.along(60)) for x in (46, 53, 60)]; q = low + edge
+    p.poly([(-y, t) for y, t in q[::-1]] + q[1:]); p.fill(BLUE)
+    for y, z in N.LAMPS if holes else ():
+        t = v(y, z); p.c.save(); p.c.translate(y, -t); p.c.scale(1, 1.42); p.c.arc(0, 0, 4.9, 0, 7); p.c.restore(); p.fill(WHITE)
+def roof_front(p, num):
+    """Frame of the windshield and roof of the cab, laid out flat, from the lip back to the joint behind the cab. (0, 0) is the middle of the lower edge."""
+    v = lambda x: N.along(x) - N.along(65); q = [(N.lerp(N.ROOF, x), v(x)) for x in (65, 66, 113, 125, 137, 150, 165, 183)]
+    p.poly([(-y, t) for y, t in q[::-1]] + q); p.fill(HOOD); p.poly([(-y, t) for y, t in q[2::-1]] + q[:3]); p.fill(FRAME)
+    for k in (-1, 1): p.poly(fillet([(k*y, v(x), 1.5) for x, y in N.GLASS])); p.fill(WHITE)
+    front_number(p, 0, v(125.3), num)
+def cab(p, k):
+    """Side of the cab laid out flat: blue band, dark gray above it with the side window. k = 1: the nose at the left, as on that side of the train."""
+    outline, at_ = cab.flat = getattr(cab, "flat", None) or N.cab_side(); f = lambda q: [(k*x, y) for x, y in q]; c = p.c
+    p.poly(f(outline)); p.fill(BLUE); c.save(); p.poly(f(outline)); c.clip()
+    low = [(x, z) for x, y, z in N.DARK[1:]]; low = [(61+i*2.5, N.lerp([(a, b) for a, b in low], 61+i*2.5)) for i in range(49)] + [(183, 141.5)]
+    p.poly(f([at_(x, z) for x, z in low] + [(outline[len(N.STEPS)-1][0]+20, outline[len(N.STEPS)-1][1]+20), (outline[5][0]-3, 40)])); p.fill(HOOD); c.restore()
+    p.poly(fillet([(x, y, 2.2) for x, y in f([at_(*q) for q in WINDOW_FRAME])])); p.fill(FRAME); p.poly(fillet([(x, y, 1.2) for x, y in f([at_(*q) for q in N.WINDOW])])); p.fill(WHITE)
+WINDOW_FRAME = [(149, 140.1), (128.8, 139.9), (119.6, 132.6), (119, 116), (149, 127.3)]
+def red_nose(p): q = N.red_line(); m = sum(x for x, _ in q)/len(q), sum(y for _, y in q)/len(q); p.poly([(x-m[0], y-m[1]) for x, y in q]); p.fill(RED)
+
+
+def art_front(p, num):
+    """The front as seen from ahead: u from the middle, z up."""
+    f = lambda q, z=False: [(-y, h) for y, h in q[::-1]] + q
+    g = N._smooth([(-y, z) for x, y, z in N.BAND[2:0:-1]] + [(y, z) for x, y, z in N.BAND[:-2]]); blue = [(y, g(y)[0]) for y in range(0, 60, 2)] + [(60, 126), (60.5, 139)]; p.poly(f(blue + [(66, 141), (66, 180)])); p.fill(BLUE)
+    p.poly(f([(y, z) for x, y, z in N.DARK[1:]] + [(66, 142), (66, 180)])); p.fill(HOOD); fr = [(35.7, 107), (38.8, N.top(113, 38))]; p.poly(f(fr)); p.fill(FRAME)
+    c = p.c; c.save(); c.translate(0, -(N.top(131.3, 6)+N.top(118.9, 6))/2); c.scale(1, (N.top(131.3, 6)-N.top(118.9, 6))/14.6); front_number(Pen(c), 0, 0, num); c.restore()
+    c.save(); c.translate(0, -65.3); c.scale(1, .72); Pen(c).text(0, 0, 4.4, "Amtrak", RED, "Nimbus Sans", width=16.6); c.restore()
+    top, low = [(a[1], z) for a, z, _ in N.RED], [(a[1], z) for a, _, z in N.RED]
+    p.poly(f([(y, z+.4) for y, z in low] + [(70, 38.4), (70, -5)])); p.fill(GRAY_SKIRT); p.poly(f(top) + f(low)[::-1]); p.fill(RED)
+GRAY_SKIRT = (.17, .18, .20)
 
 
 def art_power(p, num, k, stripes=True):
@@ -213,19 +255,50 @@ def groups(leaves):
     return [(g, (min(box(q)[0] for _, q in g), max(box(q)[1] for _, q in g), min(box(q)[2] for _, q in g), max(box(q)[3] for _, q in g))) for g in out]
 
 
+def front_page(c, num):
+    """Page 4 of the power car: the front, and where its pieces go."""
+    say(c, 12, 14, f"4  THE FRONT    ACELA EXPRESS  POWER CAR  {num}    not to scale", 9, True, INK)
+    c.save(); c.translate(92*MM, 187*MM); q = 2.72; c.scale(IN*q, IN*q); p = Pen(c)
+    half = [(46, 13), (51, 20), (55, 28), (59, 39), (62, 52), (62.6, 62), (62.6, 80), (62.2, 105), (61.4, 134), *[(y, z) for y, z in N.section(183)[::-1] if z > 137]]; body = [(-y, z) for y, z in half] + half[::-1]
+    p.poly([(-42, 4.4), (42, 4.4), (45, 13), (-45, 13)]); p.fill(GRAY)
+    c.save(); p.poly(body); c.clip(); p.bar(-70, 70, 0, 175, SILVER); art_front(p, num); c.restore(); p.poly(body); p.stroke(GRAY, .5)
+    for k in (-1, 1): p.poly(fillet([(k*y, N.top(x, y), 1.5) for x, y in N.GLASS])); p.fill(GLASS)
+    for y, z in N.LAMPS: c.arc(y, -z, 4.7, 0, 7); p.fill(GRAY); c.arc(y, -z, 3.6, 0, 7); p.fill(WHITE)
+    for k in (-1, 1): p.line([(k*N.lerp(N.ROOF, x), N.top(x, N.lerp(N.ROOF, x))) for x in range(27, 60, 4)] + [(k*36, 104)], GRAY, .4)
+    hatch = [(y, z) for y, z in N.section(26.9) if z > 60]; p.line([(-y, z) for y, z in hatch[::-1]] + hatch, GRAY, .4); c.restore()
+    X, Z = lambda u: 92 + u*25.4/SCALE*q, lambda z: 187 - z*25.4/SCALE*q
+    notes = [("T", 30, 150, "Roof of the cab with the number and the windshield frame. Its lower edge lies on the lip, its sides on the joints along the roof."),
+             ("C", 56, 114, "Side of the cab, one left and one right, from the joint beside the hood back to the joint behind the cab. The lower edge of the blue follows the crease in the side. Cut it at the joint between nose cone and shell."),
+             ("B", 22, 85, "Blue band on the hood, between the two joints and up to the lip. Its curved edge points down."),
+             ("A", 10.5, 65, "Small red Amtrak from page 1, on the hatch, in the middle: 2.5 mm below the joint."),
+             ("Q", 40, 33.5, "Red line round the nose, from page 1. The front lies 9.5 mm above the rail; at the back it meets the stripe R at the joint behind the ditch light.")]
+    y = 40
+    for name, u, z, t in notes:
+        c.set_source_rgb(*RED); c.set_line_width(.7); c.move_to(X(u)*MM, Z(z)*MM); c.line_to(158*MM, (y-1)*MM); c.stroke(); c.arc(X(u)*MM, Z(z)*MM, 1.8, 0, 7); c.fill(); say(c, 160, y, name, 11, True, INK)
+        words, row = t.split(), ""
+        for w in words + [None]:
+            if w is None or len(row) + len(w) > 62: say(c, 167, y, row, 8); y += 4.6; row = ""
+            row += (w or "") + " "
+        y += 7
+    say(c, 12, 200, "Put these on before the clear sheet goes into the windows. Setting solution lets them settle over the rounded edges.", 7.5)
+
+
 def sheet(car, num, path):
     s = cairo.PDFSurface(path, 279.4*MM, 215.9*MM); c = cairo.Context(s)
     s.set_metadata(cairo.PDFMetadata.TITLE, f"Acela Express {NAMES[car]} {num}: HO decals")
     head = f"ACELA EXPRESS  {NAMES[car].upper()}  {num}    HO 1:87.1    print at 100%"
     # 1: clear film
     say(c, 12, 14, f"1  CLEAR FILM    {head}", 9, True, INK)
-    say(c, 12, 23, "R  red stripe, along the bottom edge of the body on both sides: " + ("two for each side, and spares. Bend it down along the nose" if car == "power" else "two for each side, and spares"))
+    say(c, 12, 23, "R  red stripe, along the bottom edge of the body on both sides: " + ("two for each side, and spares. It falls toward the nose: see page 3" if car == "power" else "two for each side, and spares"))
     for i in range(6): at(c, 12, 28+i*4, lambda p: p.bar(0, 245/25.4*SCALE if i < 2 else 160/25.4*SCALE, -1.5, 1.5, RED))
     y = 60
     if car == "power":
-        say(c, 12, y, "N  number and F, one pair for each side"); say(c, 150, y, "A  Amtrak: one for each side, and one for the nose; spares")
+        say(c, 158, 23, "Q  red line round the nose, in one piece; one spare")
+        for i in range(2): at(c, 202+0*i, 37+i*11, red_nose)
+        say(c, 12, y, "N  number and F, one pair for each side"); say(c, 150, y, "A  Amtrak: one for each side, small ones for the nose; spares")
         for i in range(3): at(c, 24+i*38, y+8, lambda p: (p.text(0, 0, 16.5, str(num), SLATE, bold=False, width=51), p.text(46, -4.5, 8, "F", SLATE, bold=False)))
         for i in range(5): at(c, 158+i*18, y+8, lambda p: amtrak(p, 0, 0, 7.4))
+        for i in range(3): at(c, 248+i*7, y+8, lambda p: p.text(0, 0, 4.4, "Amtrak", RED, "Nimbus Sans", width=16.6))
         say(c, 12, y+22, "W  the word acela: large for the rear, small for the cab, one of each for each side; spares")
         for i in range(3): at(c, 28+i*40, y+34, lambda p: acela(p, 0, 0, 90, 26)); at(c, 150+i*22, y+34, lambda p: acela(p, 0, 0, 41, 12))
     else:
@@ -239,9 +312,15 @@ def sheet(car, num, path):
         say(c, 12, 30, "L  logo, large, for the rear: one leads to the left, one to the right"); say(c, 150, 30, "S  logo, small, for the cab, with spares")
         for i, f in enumerate((-1, 1)): at(c, 32+i*40, 52, lambda p: logo(p, 0, 0, 84, f))
         for i in range(4): at(c, 160+i*14, 40, lambda p: logo(p, 0, 0, 23.5, (-1, 1)[i % 2]))
-        say(c, 12, 82, "H  number for the hood over the windshield, white on dark blue: cut close"); 
-        for i in range(3): at(c, 30+i*36, 93, lambda p: (p.box(0, 0, 62, 24, (.10, .15, .26), 3), p.text(0, 0, 13.5, str(num), WHITE, bold=False, width=44)))
-        at(c, 0, 0, lambda p: None)
+        say(c, 12, 84, "FRONT OF THE CAR.  B  blue band on the hood: cut out the four headlights", 7, True, INK); at(c, 24, 90, hood); at(c, 52, 90, hood)
+        say(c, 92, 94, "One set is a spare. The colors are the same as on page 5: a painted front needs only the number H, and Amtrak from page 1.")
+        say(c, 12, 112, "T  windshield frame and roof of the cab: cut out the panes")
+        say(c, 92, 112, "C  sides of the cab, blue and dark gray; cut out the window, and cut along the joint behind the hatch", 7)
+        for i in range(2):
+            at(c, 26+i*32, 157, lambda p: roof_front(p, num))
+            for j, k in enumerate((1, -1)): at(c, 94+j*102 if k > 0 else 198, 122+i*24, lambda p: cab(p, k))
+        say(c, 12, 172, "H  the number alone, white on dark gray: cut close")
+        for i in range(3): at(c, 20+i*20, 179, lambda p: (p.box(0, 0, 30, 19, HOOD, 2), front_number(p, 0, 0, num)))
     else:
         y = 26
         for k in (-1, 1):
@@ -270,10 +349,11 @@ def sheet(car, num, path):
         c.save(); c.translate(14*MM, (78 + i*75)*MM); c.scale(IN*q, IN*q); p = Pen(c)
         if car == "power":
             fx = (lambda x: x) if k < 0 else (lambda x: L-x)
-            top = [(0, 34), (3, 43), (15, 61), (37, 87), (66, 109), (96, 130), (126, 149), (150, 162), (170, 168), (190, 169), (222, 166), (274, 166), (274, 172), (540, 172), (540, 166), (770, 166), (800, 157), (L, 155)]
-            p.poly([(fx(x), z) for x, z in top + [(L, 41), (143, 41), (120, 20), (40, 14), (12, 17), (0, 28)]]); p.fill(SILVER)
-            p.poly([(fx(x), z) for x, z in [(30, 78), (66, 109), (96, 130), (126, 149), (150, 162), (170, 168), (222, 166), (182, 141.5)]]); p.fill((.12, .22, .45))
-            p.poly([(fx(x), z) for x, z in [(114, 123), (112.5, 130), (118, 135.5), (141, 142), (146, 134)]]); p.fill(GLASS)
+            top = [(3, 33), (0, 47)] + [(x, N._up(x)[0]) for x in range(2, 190, 6)] + [(222, 166), (274, 166), (274, 172), (540, 172), (540, 166), (770, 166), (800, 157), (L, 155)]
+            p.poly([(fx(x), z) for x, z in top + [(L, 41), (143, 41), (120, 20), (79, 13), (23, 13), (15, 20), (7, 28)]]); p.fill(SILVER)
+            g = N._smooth([(x, z) for x, y, z in N.BAND]); low = [(x, g(x)[0]) for x in range(33, 184, 3)]; hood_ = [(x, N._up(x)[0]) for x in range(183, 32, -3)]
+            p.poly([(fx(x), z) for x, z in low + [(222, 152), (222, 166)] + hood_]); p.fill(BLUE)
+            p.poly([(fx(x), z) for x, z in [(x, z) for x, y, z in N.DARK[1:]] + [h for h in hood_ if h[0] > 60]]); p.fill(HOOD); p.poly([(fx(x), z) for x, z in N.WINDOW]); p.fill(GLASS)
             p.rrect(fx(218.5), 95, 22, 75, 2); p.stroke(GRAY, .6); p.rrect(fx(432), 105, 368, 52); p.stroke(GRAY, .6)
             for a, b in ((291, 568), (718, L)): p.bar(fx(a), fx(b), 20, 41, GRAY)
         else:
@@ -285,24 +365,25 @@ def sheet(car, num, path):
         say(c, 14, 78 + i*75 + 5, ("The nose at the left" if k < 0 else "The nose at the right") if car == "power" else "The restrooms at the left end" if k < 0 else "The restrooms at the right end")
     y = 178
     for t in (["The two halves of the red stripe meet on a panel joint. It lies just above the seam between shell and chassis; on the nose it runs on down along the gray paint.",
-               "The number H goes on the hood over the windshield, in the middle, about 3 mm above the glass. One Amtrak goes on the nose, just below the joint of the hatch."] if car == "power" else
+               "The front is on the next page."] if car == "power" else
               ["The red stripe lies along the bottom edge of the body, just above the seam between shell and chassis." + (" The number stands above the windows near both ends, Amtrak low in the middle."),
                {"business": "Both sides after the data sheet of 2001.", "end": "The side with the restrooms at its right end is after the data sheet of 2001; the other one is taken to be its mirror image.",
                 "first": "The side with the restrooms at its left end is after the data sheet of 2001; the other one is taken to be its mirror image.",
                 "cafe": "The side with the restrooms at its left end is after the data sheet of 2001; the other one is taken to be its mirror image."}[car]]):
         say(c, 14, y, t, 7.5); y += 5
     c.show_page()
+    if car == "power": front_page(c, num); c.show_page()
     # 4: painting
-    say(c, 12, 14, f"4  PAINTING AND ORDER OF WORK    ACELA EXPRESS  {NAMES[car].upper()}  {num}", 9, True, INK)
+    say(c, 12, 14, f"{5 if car == 'power' else 4}  PAINTING AND ORDER OF WORK    ACELA EXPRESS  {NAMES[car].upper()}  {num}", 9, True, INK)
     lines = [("Colors", None), ("Body", "stainless steel, dull silver: aluminum with a little gray. The nose and cab of the power car are painted silver, a little lighter and smoother"),
              ("Skirts, trucks, underfloor", "dark gray"), ("Window frames, door edges, ends", "very dark gray, nearly black")]
-    lines += ([("Cab", "dark blue band from the headlights back around the cab and up onto the roof; the hood, and the area around windshield and side windows, very dark blue-gray"),
-               ("Belly in front of the front truck", "silver above the red stripe, gray below it: the stripe falls from the seam to the lower edge of the nose"),
+    lines += ([("Cab", "blue band from the headlights back along the sides of the cab and up onto the roof; the roof of the cab, and all around windshield and side windows, dark gray; or decals B, C, and T"),
+               ("Belly in front of the front truck", "silver above the red stripe, gray below it: the stripe falls from the seam toward the nose and runs around it; the plow is dark gray too"),
                ("Roof", "fairings silver with a wave of dark blue along the top; the open part light gray; insulators brown; pantographs red with black strips"),
                ("Lights", "headlights and ditch lights: silver bores, a drop of clear varnish on each lens")] if car == "power" else
               [("Roof", "light gray, grilles of the air conditioning black"), ("Inside", {"first": "seats blue-gray leather, tables with a light top", "cafe": "counters blue-gray and wood, stools dark blue"}.get(car, "seats dark blue-gray, tables with a light top") + ", carpet dark blue, walls light gray")])
     lines += [("", None), ("Order of work", None), ("1", "Paint. Let it dry for two days. Gloss varnish where decals go"), ("2", "Print pages 1 and 2 at 100% and check the ruler: it must measure 100 mm"),
-              ("3", "Seal ink-jet prints with clear varnish"), ("4", "White film first: " + ("logos, then the words that go with them" if car == "power" else "the leaves. Slide them into place against windows and doors, then cut along the door joints")),
+              ("3", "Seal ink-jet prints with clear varnish"), ("4", "White film first: " + ("T on the roof of the cab, then C and B, which meet it at the joints; then the logos" if car == "power" else "the leaves. Slide them into place against windows and doors, then cut along the door joints")),
               ("5", "Then the red stripe, the numbers, and Amtrak"), ("6", "Setting solution over ribs and joints, matt or satin varnish, then the glazing: clear sheet from inside")]
     y = 26
     for a, b in lines:
