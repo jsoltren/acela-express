@@ -3,8 +3,9 @@
 
     python3 tools/check_gcode.py sliced.3mf [plate [first_layer.png]]
 
-sliced.3mf: a project with its G-code inside, from Bambu Studio's "Export plate sliced file" or from its command line (RESEARCH.md,
-"Lessons for the next car"). For each layer with lines that run more than LONG mm with nothing under them it prints how many there are, how long the
+sliced.3mf: a project with its G-code inside, from Bambu Studio's "Export plate sliced file" or from its command line:
+flatpak run --filesystem=home com.bambulab.BambuStudio --slice 0 --debug 2 --outputdir OUT --export-3mf sliced.3mf plates/Acela_plates.3mf
+For each layer with lines that run more than LONG mm with nothing under them it prints how many there are, how long the
 longest is and where on the bed. Those are bridges: up to 10 mm is what we allow. Lines over sparse infill do not count, as they rest on it every few mm.
 It does not know Bambu Studio's own warnings, such as "floating regions": those are only in its window, or in its output with --debug 2.
 The picture shows the first layer: parts blue, brims green, supports orange. Written for the X1C with the 0.12 mm profile. Needs numpy and Pillow.
