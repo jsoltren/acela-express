@@ -10,7 +10,7 @@
 include <shared.scad>
 
 /* [What to render] */
-part = "assembly_business"; // [assembly_business, assembly_end, assembly_first, assembly_cafe, assembled_business, assembled_end, assembled_first, assembled_cafe, shell_business, shell_end, shell_first, shell_cafe, chassis, interior_business_front, interior_business_rear, interior_end_front, interior_end_rear, interior_first_front, interior_first_rear, interior_cafe_front, interior_cafe_rear, truck, truck_metal, wheels, wheels_hollow, wheels_metal, coupler_bar, coupler_hook, joint_test, coupler_test]
+part = "assembly_business"; // [assembly_business, assembly_end, assembly_first, assembly_cafe, assembled_business, assembled_end, assembled_first, assembled_cafe, shell_business, shell_end, shell_first, shell_cafe, chassis, interior_business_front, interior_business_rear, interior_end_front, interior_end_rear, interior_first_front, interior_first_rear, interior_cafe_front, interior_cafe_rear, truck, truck_metal, wheels, wheels_hollow, wheels_metal, coupler_bar, coupler_hook, joint_test, coupler_test, joint_fits, coupler_fits]
 gap = 5;                                     // couplers: distance between the bodies of the cars, mm. 5 is true to scale
 plate_angle = -45;                           // the long parts lie diagonally on a 256 mm bed, clear of the front left corner
 
@@ -266,7 +266,8 @@ x_cut = 476;
 jt    = [4, 43, 13];                                                // hammerheads: half length in mm; half width and underside of the block in inches
 jt_y  = s(jt[1])/2;                                                 // the front half has two tongues here, the rear half one between them and two cheeks outside
 jt_w  = [4.8, 7.8];                                                 // width of a tongue at its neck and at its head, mm. The shoulder between them is at 45 degrees: the flatter, the more play
-jt_c  = .06;                                                        // each half stays this far from the cut, mm; twice that near the bed, for the squashed first layers
+jt_c  = .02;                                                        // each half stays this far from the cut, mm. 0.06 was too loose in the first print
+jt_b  = .12;                                                        // the same near the bed, for the squashed first layers
 sp    = [43, 39, 2.6];                                              // the plate: half length and half width in inches, thickness in mm
 sp_scr = 8.0;                                                       // its two screws, on the center line, mm from the middle
 z_sp  = s(jt[2]);                                                   // its underside, flush with the block
@@ -277,10 +278,10 @@ module cut_2d(g=0) offset(delta=g) offset(r=.4) offset(delta=-.8) offset(r=.4) u
 module cut_side(rear, g) { if (rear) difference() { translate([-55,-55]) square([400,110]); cut_2d(g); } else cut_2d(-g); }
 module splice_at() for (i=[-1,1]) translate([s(x_cut)+i*sp_scr,0,0]) children();
 module splice_hole(g=0) translate([s(x_cut-sp[0])-.15-g,-s(sp[1])-.15-g,-1]) cube([2*s(sp[0])+.3+2*g,2*s(sp[1])+.3+2*g,1+z_sp+sp[2]+.1+g]);
-module chassis_cut(rear) difference() {
+module chassis_cut(rear, c=jt_c) difference() {
   intersection() {
     union() { chassis(); inch([x_cut-46,x_cut+46], [-jt[1],jt[1]], [jt[2],z_cbi+.5]); }
-    union() { translate([0,0,-5]) linear_extrude(5+zf-.4) cut_side(rear, jt_c); translate([0,0,zf-.41]) linear_extrude(10) cut_side(rear, 2*jt_c); }
+    union() { translate([0,0,-5]) linear_extrude(5+zf-.4) cut_side(rear, c); translate([0,0,zf-.41]) linear_extrude(10) cut_side(rear, jt_b); }
   }
   splice_hole();
   splice_at() cylinder(d=screw_pilot, h=z_sp+sp[2]-1+screw_l+.4);
@@ -482,6 +483,7 @@ module assembled() {
 other = "business";  pose = [s(Lb)+gap,0,0];  turns = [-20,0,20];  move = [0,0,0];  tilt = [0,0,0];  sp_up = 0;  pull = 0;  lift = 0;
 module end_of(far) intersection() { union() children(); translate([far ? s(Lb)-60 : other=="power" ? s(827)-60 : -10,-50,0]) cube([70,100,100]); }
 module diag() rotate(plate_angle) translate([-s(Lb)/2,0,0]) children();
+coup_fits = [.05, .08, .12];  jt_fits = [0, .02, .04];                // the fits to try
 function is(name) = part == name;
 if (has(part, "assembly_"))       assembly();
 else if (has(part, "assembled_")) assembled();
@@ -500,6 +502,11 @@ else if (is("joint_test"))      { for (r=[0,1]) translate([(r?1:-1)*11,0,zf]) ro
 // the couplers by themselves: a detachable pair, a bar, and the ends of two chassis with their pads, to screw them to
 else if (is("coupler_test"))    { couplers(gap);  translate([0,29,0]) coupler_bar(gap);
                                   for (i=[0,1]) translate([16,-4+i*26,zf]) rotate([180,0,0]) intersection() { chassis(); translate([-5,-10,-5]) cube([19,20,60]); } }
+// three fits of both, side by side, to find the best one in one print. One dot is the tightest, three the loosest
+else if (is("coupler_fits"))    for (i=[0:2], j=[0,1]) translate([i*26,j*15,0]) coupler_hook(gap, coup_fits[i], i+1);
+else if (is("joint_fits"))      for (i=[0:2], k=[0,1]) translate([i*34+(k?6:-6),0,zf]) rotate([180,0,0]) translate([-s(x_cut),0,0]) difference() {
+                                  intersection() { chassis_cut(k==1, jt_fits[i]); translate([s(x_cut)-10,-50,-5]) cube([20,100,60]); }
+                                  for (n=[0:i]) translate([s(x_cut)+(k?7.5:-7.5),(n-1)*2.5,z_sp+sp[2]-.5]) cylinder(d=1.2, h=1.1, $fn=16); }
 else if (has(part, "interior_") && has(part, "_front")) translate([0,0,-zf]) half(true) the_interior();
 else if (has(part, "interior_") && has(part, "_rear"))  translate([-s(x_half),0,-zf]) half(false) the_interior();
 else if (is("truck"))         rotate([180,0,0]) translate([0,0,-z_piv]) truck();             // turned over as well
@@ -537,7 +544,7 @@ else if (is("check_splice"))   { touch() { chassis_cut(false); translate([pull,0
                                  touch() { translate([0,0,sp_up]) splice(); chassis_cut(true); splice_at() translate([0,0,z_sp+sp[2]-1]) screw(); } }
 else if (is("check_joint"))    intersection() { chassis_cut(false); translate([pull,0,lift]) chassis_cut(true); }                                                  // the halves alone, on their way together
 else if (is("check_cut"))      difference() { chassis(); chassis_cut(false); chassis_cut(true); splice_hole(.01); splice_at() cylinder(d=screw_pilot+.02, h=20);       // together they are the whole one
-                                 translate([0,0,-5]) linear_extrude(60) difference() { cut_2d(2*jt_c+.01); cut_2d(-2*jt_c-.01); } }
+                                 translate([0,0,-5]) linear_extrude(60) difference() { cut_2d(jt_b+.01); cut_2d(-jt_b-.01); } }
 else if (is("check_glue"))     check_glue(wheel_d);
 // Two cars coupled on a curve. This car's far end meets the other one, which tools/build.py places: pose = [x, y, angle] of its axes, from this car's.
 // other: "business" (its X = 0 end) or "power" (its rear end). The coupler is one bar here, as wide as the detachable one where that is wider

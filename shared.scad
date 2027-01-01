@@ -219,9 +219,9 @@ module check_glue(wd) intersection() {
 coup_h = 6;                                                  // height, mm: from 5.5 to 11.5 mm above the rail
 coup_t = 2.8;                                                // height left above the screw head
 coup_w = 8.8;                                                // width of the eye: flat against the pad, which is 10.4 wide
-coup_fit = .2;                                               // detachable ones: play between tab and slot, each side, mm. More: looser
+coup_fit = .08;                                              // detachable ones: play between tab and slot, each side, mm. More: looser. 0.2 was far too loose in the first print
 coup_edge = .3;                                              // bevel along the top and bottom edges, mm, against the squashed first layer
-hook_rim = [.2, .5, 1.8];                                    // detachable ones: toward the top and bottom the tab gets thinner by this much on each side, and the slot wider by this much, over this height. So they find each other, and can rock
+hook_rim = [.2, .35, 1.8];                                   // detachable ones: toward the top and bottom the tab gets thinner by this much on each side, and the slot wider by this much, over this height. So they find each other, and can rock
 coup_gaps = [5, 8, 11];                                      // 5: true to scale. For the radius that each one takes see README.md
 function bevel(z) = max(0, coup_edge-z);
 module layers(z0) for (i=[0:round(z0/.12)]) let($z=i*.12) translate([0,0,$z]) linear_extrude(coup_h-2*$z) children();       // a step for each layer of the print, $z from the top or bottom
@@ -243,15 +243,40 @@ hook_b = 6.2;                                                // and its length
 hook_c = [2.6, 2.1];                                         // its corners at the joint are cut back from this far along, by this much across: on tight S-curves they pass the skirt of the other car
 module block_2d(i) hull() for (k=[-1,1]) { translate([i*hook_f-.005,k*(hook_w-hook_c[1])-.005]) square(.01); translate([i*hook_c[0]-.005,k*hook_w-.005]) square(.01); translate([i*hook_b-.005,k*hook_w-.005]) square(.01); }
 module tab_2d() offset(r=.25) offset(delta=-.25) { translate([-1,hook_y-hook_n/2]) square([1+hook_x[1],hook_n]); translate([hook_x[0],hook_y-hook_h/2]) square([hook_x[1]-hook_x[0],hook_h]); }
-module hook_2d(gap, z) let(k=max(0, 1-z/hook_rim[2])) {
+module hook_2d(gap, z, fit) let(k=max(0, 1-z/hook_rim[2])) {
   difference() {
     offset(delta=-bevel(z)) hull() { translate([-x_pin-gap/2,0]) circle(d=coup_w); block_2d(-1); }
-    rotate(180) offset(delta=coup_fit+k*hook_rim[1]) tab_2d();
+    intersection() { rotate(180) offset(delta=fit+k*hook_rim[1]) tab_2d(); translate([-hook_x[1]-fit,-20]) square(40); }
     translate([-hook_f-k*hook_rim[1],-20]) square([20,40]);
   }
   offset(delta=-k*hook_rim[0]) tab_2d();
 }
-module coupler_hook(gap) difference() { layers(hook_rim[2]) hook_2d(gap, $z); coup_screw(-x_pin-gap/2); }
+// The catch, which keeps the halves from sliding apart up or down: the end of the slot is a leaf spring with a ridge across it, and the tip of the tab has a groove.
+// It gives way when a car is lifted, and presses the shoulders of the tab against the slot, so that they do not rattle
+leaf_t = .8;  leaf_gap = .55;                                // thickness of the spring, and the room behind it. Pushed that far back, it rests on solid plastic
+leaf_y = 2.6;                                                // it is rooted here, and its free end is at the outside of the slot
+catch_g = [.2, .75];                                         // groove: depth, and half height of its bottom. More depth: holds harder
+catch_r = .25;                                               // ridge: half height of its crest. The difference is how far one car can ride higher before it meets the slope
+catch_s = 1.4;                                               // both slopes: height for each mm of depth
+catch_p = .05;                                               // the spring is pressed back this far at rest
+ridge = true;
+module leaf_cut(fit) let(a=-hook_x[1]-fit, o=-hook_y-hook_h/2-fit) translate([0,0,-1]) linear_extrude(coup_h+2) offset(r=.2) offset(delta=-.2) {
+  translate([a-leaf_t-leaf_gap,o]) square([leaf_gap,leaf_y-o]);
+  translate([a-leaf_t-leaf_gap,o]) square([leaf_t+leaf_gap+.5,.7]);
+  translate([a,-hook_y]) square([.5,leaf_y+hook_y]);
+}
+module across(y) translate([0,y[1],coup_h/2]) rotate([90,0,0]) linear_extrude(y[1]-y[0]) children();
+module leaf_ridge(fit) let(h=2*fit+catch_g[0]+catch_p, x=-hook_x[1]-fit) across([-hook_y-1.3,-hook_y+1.3]) polygon([[x-.1,-catch_r-catch_s*h],[x,-catch_r-catch_s*h],[x+h,-catch_r],[x+h,catch_r],[x,catch_r+catch_s*h],[x-.1,catch_r+catch_s*h]]);
+module tab_groove() let(x=hook_x[1], g=catch_g[0], w=catch_g[1]) across([0,2*hook_y]) polygon([[x+1,-w-catch_s*(g+1)+0],[x-g,-w],[x-g,w],[x+1,w+catch_s*(g+1)]]);
+// dots: marks for the test pieces
+module coupler_hook(gap, fit=coup_fit, dots=0) {
+  difference() {
+    layers(hook_rim[2]) hook_2d(gap, $z, fit);
+    coup_screw(-x_pin-gap/2);  leaf_cut(fit);  tab_groove();
+    for (i=[1:1:dots]) translate([-2-1.1*i,5.1,coup_h-.5]) cylinder(d=.8, h=1, $fn=16);
+  }
+  if (ridge) leaf_ridge(fit);
+}
 // For the plates: everything for one end of a car
 module couplers(gap) for (i=[0,1]) translate([0,i*15,0]) coupler_hook(gap);
 // The room that either kind takes up, from its screw toward a second one at this distance, and a little more than its height

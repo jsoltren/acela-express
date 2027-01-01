@@ -133,6 +133,8 @@ def parts(plate):
         ms = list(pieces(*load('coupler_test'))); tall = [np.ptp(v[:, 2]) > 5 for v, f in ms]; assert (sum(tall), len(tall)) == (3, 5)
         return [('chassis joint', load('joint_test'), CHASSIS, None), ('couplers', join([m for m, t in zip(ms, tall) if t]), SOLID, None),
                 ('coupler pads', join([m for m, t in zip(ms, tall) if not t]), NONE, None)]                 # like the chassis they are from
+    if plate == 'fits':
+        return [('chassis joints', load('joint_fits'), NONE, None), ('couplers', load('coupler_fits'), SOLID, None)]
     if plate == 'chassis':
         return [('chassis', load('chassis'), CHASSIS, None), ('truck', load('truck'), NONE, None), *wheels('wheels_hollow'), *couplers(5, 8, 11)]
     if plate.startswith('whole '):
@@ -271,6 +273,7 @@ def write(cars, title, settings, out):
     print(out, Path(out).stat().st_size)
 
 PLACES['joint test'] = {'chassis joint': (0, [(96, 128)]), 'couplers': (0, [(154.7, 131.7)]), 'coupler pads': (0, [(178.9, 127.3)])}
+PLACES['fits'] = {'chassis joints': (0, [(128, 152)]), 'couplers': (0, [(128, 112)])}
 
 if __name__ == '__main__':
     base = sys.argv[1] if len(sys.argv) > 1 else HERE / 'Acela_plates.3mf'
@@ -279,3 +282,4 @@ if __name__ == '__main__':
     write({'power car': PLATES['power car'], 'whole business': 'Business class (print 3)', 'whole end': 'End Business class', 'whole first': 'First class', 'whole cafe': 'Cafe car'},
           'Amtrak Acela Express, HO scale, one plate per car', HERE / 'Acela_plates.3mf', HERE / 'Acela_one_plate_per_car.3mf')
     write({'joint test': 'Test of the chassis joint and the couplers'}, 'Amtrak Acela Express, HO scale, test of chassis joint and couplers', HERE / 'Acela_plates.3mf', HERE / 'Joint_test.3mf')
+    write({'fits': 'Three fits each of chassis joint and couplers'}, 'Amtrak Acela Express, HO scale, test of fits', HERE / 'Acela_plates.3mf', HERE / 'Fit_test.3mf')
