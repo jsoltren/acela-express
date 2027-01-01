@@ -494,6 +494,9 @@ else if (is("chassis"))           diag() rotate([180,0,0]) translate([0,0,-zf]) 
 else if (is("chassis_front"))     diag() rotate([180,0,0]) translate([0,0,-zf]) chassis_cut(false);
 else if (is("chassis_rear"))      diag() rotate([180,0,0]) translate([0,0,-zf]) chassis_cut(true);
 else if (is("splice"))            translate([-s(x_cut),0,0]) rotate([180,0,0]) translate([0,0,-z_sp-sp[2]]) splice();         // the screw heads' side up
+// only the joint of the two-piece chassis, with its plate, to try the fit: 32 mm of the real parts, lying as they are printed
+else if (is("joint_test"))      { for (r=[0,1]) translate([(r?1:-1)*11,0,zf]) rotate([180,0,0]) translate([-s(x_cut),0,0]) intersection() { chassis_cut(r==1); translate([s(x_cut)-16,-50,-5]) cube([32,100,60]); }
+                                  translate([0,36,0]) translate([-s(x_cut),0,0]) rotate([180,0,0]) translate([0,0,-z_sp-sp[2]]) splice(); }
 else if (has(part, "interior_") && has(part, "_front")) translate([0,0,-zf]) half(true) the_interior();
 else if (has(part, "interior_") && has(part, "_rear"))  translate([-s(x_half),0,-zf]) half(false) the_interior();
 else if (is("truck"))         rotate([180,0,0]) translate([0,0,-z_piv]) truck();             // turned over as well

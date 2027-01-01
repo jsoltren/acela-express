@@ -163,6 +163,8 @@ If the hooks are too tight or too loose, change `coup_fit` in `shared.scad`.
 ![The two-piece chassis, upside down: fingers that interlock, and the plate that goes over them](docs/joint.jpg)
 
 **The two-piece chassis.** The fingers carry the load; the plate only keeps them from sliding apart again. No screws are needed.
+**Try the joint first:** `plates/Joint_test.3mf`, or `stl/joint_test.stl`, is just the ends of the two halves and the plate, cut from the real parts.
+
 1. Cut the brim out from between the fingers, and scrape their bottom edges, which were on the bed.
 2. Try it dry. Lay one half upside down on a flat surface and press the other down into it from above. If it is too tight, scrape the fingers, or raise `jt_c` in `acela.scad` by 0.03 and export the halves again.
 3. Put glue on the fingers, press the halves together on the flat surface, and glue `splice` into its recess, countersinks up. Leave it lying flat until the glue is hard.

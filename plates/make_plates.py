@@ -128,6 +128,8 @@ def parts(plate):
         return [('shell', load('shell_power'), SHELL, enforcer(shell_boxes(True))), ('chassis', load('chassis_power'), CHASSIS, None), ('interior', load('interior_power'), OUTER, None),
                 ('nose', load('nose'), OUTER, None), ('truck', load('truck_power'), NONE, None), *wheels('wheels_power_hollow'),
                 ('pantograph down', load('pantograph_down'), SMALL, None), ('pantograph up', load('pantograph_up'), SMALL, None), *couplers(8)]
+    if plate == 'joint test':
+        return [('joint test', load('joint_test'), CHASSIS, None)]
     if plate == 'chassis':
         return [('chassis', load('chassis'), CHASSIS, None), ('truck', load('truck'), NONE, None), *wheels('wheels_hollow'), *couplers(5, 8, 11)]
     if plate.startswith('whole '):
@@ -265,9 +267,12 @@ def write(cars, title, settings, out):
         z.writestr('Metadata/model_settings.config', head + '<config>\n' + ''.join(conf) + ''.join(plates) + '</config>\n')
     print(out, Path(out).stat().st_size)
 
+PLACES['joint test'] = {'joint test': (0, [(128, 128)])}
+
 if __name__ == '__main__':
     base = sys.argv[1] if len(sys.argv) > 1 else HERE / 'Acela_plates.3mf'
     write(PLATES, 'Amtrak Acela Express, HO scale', base, HERE / 'Acela_plates.3mf')
     for c in ('business', 'end', 'first', 'cafe'): PLACES['whole ' + c] = one_car(*(np.ptp(load(f'interior_{c}_{h}')[0][:, 0]) for h in ('front', 'rear')))
     write({'power car': PLATES['power car'], 'whole business': 'Business class (print 3)', 'whole end': 'End Business class', 'whole first': 'First class', 'whole cafe': 'Cafe car'},
           'Amtrak Acela Express, HO scale, one plate per car', HERE / 'Acela_plates.3mf', HERE / 'Acela_one_plate_per_car.3mf')
+    write({'joint test': 'Joint of the two-piece chassis, test'}, 'Amtrak Acela Express, HO scale, chassis joint test', HERE / 'Acela_plates.3mf', HERE / 'Joint_test.3mf')
