@@ -28,6 +28,7 @@ SUPPORT = dict(enable_support=1, support_type='tree(manual)', support_on_build_p
 OUTER = dict(brim_width=5, brim_type='outer_only')
 NONE = dict(brim_type='no_brim')
 SHELL = dict(SUPPORT, brim_width=4.5, brim_type='outer_and_inner', wall_loops=3)
+SOLID = dict(NONE, sparse_infill_density='100%', sparse_infill_pattern='zig-zag')                     # couplers: plastic all the way through. Zig-zag is rectilinear; not every pattern can do 100%
 CHASSIS = dict(brim_width=4.5, brim_type='outer_only')
 
 # Where the parts go: degrees counterclockwise from the way the STL lies, and the middle of the outline on the bed. The long parts lie at 45 degrees in
@@ -36,10 +37,10 @@ BODY = {'shell': (2, [(128, 136.5)]), 'interior front': (-43, [(181, 187)]), 'in
 PLACES = {
     'power car': {'shell': (45, [(128, 230)]), 'chassis': (45, [(133, 184)]), 'interior': (45, [(133, 142)]), 'nose': (0, [(30, 99.5)]), 'truck': (0, [(76, 104), (124, 104)]),
                   'wheels': (0, [(166, 104), (202, 104)]), 'axle': (0, [(227, 112), (242, 112), (227, 97), (242, 97)]),
-                  'pantograph down': (0, [(38, 60)]), 'pantograph up': (0, [(78, 57)]), 'coupler bar 8': (0, [(122, 74)]), 'coupler hooks 8': (0, [(122, 56)])},
+                  'pantograph down': (0, [(38, 60)]), 'pantograph up': (0, [(78, 57)]), 'coupler bar 8': (0, [(160, 52)]), 'coupler hooks 8': (0, [(200, 52)])},
     **{c: BODY for c in ('business', 'end', 'first', 'cafe')},
     'chassis': {'chassis': (2, [(128, 128)]), 'truck': (0, [(204, 228), (204, 188)]), 'wheels': (0, [(156, 228), (226, 152)]), 'axle': (0, [(112, 238), (127, 238), (112, 223), (228, 130)]),
-                'coupler bar 5': (0, [(30, 118)]), 'coupler bar 8': (0, [(30, 104)]), 'coupler bar 11': (0, [(32, 90)]), 'coupler hooks 8': (0, [(34, 70)])},
+                'coupler bar 5': (0, [(30, 118)]), 'coupler bar 8': (0, [(30, 104)]), 'coupler bar 11': (0, [(32, 90)]), 'coupler hooks 8': (0, [(34, 66)])},
 }
 # The other project: everything for one car on one plate, a night's print. The chassis is in two pieces there. at() gives a place by the distance along
 # the shell, from the back left, and across it, toward the front left, both from the middle of the bed
@@ -50,7 +51,7 @@ def one_car(front, rear):
     a, b = ('front', 'rear') if front > rear else ('rear', 'front'); long, short = max(front, rear), min(front, rear)
     return {'shell': (2, [at(0, 0)]), 'chassis rear': (2, [at(-32, 44.8)]), 'chassis front': (2, [at(-6, 87.6)]), f'interior {a}': (-43, [at(114 - long/2, -43.5)]), f'interior {b}': (-43, [at(78.7 - short/2, -83.2)]),
             'truck': (-43, [at(-6, 125.2), at(12, -119)]), 'wheels': (-43, [at(-68.5, -40), at(-96, -40)]), 'axle': (0, [at(66, 38), at(66, 53), at(81, 38), at(81, 53)]),
-            'coupler bar 8': (-43, [at(106, 30)]), 'coupler hooks 8': (-43, [at(106, 46)]), 'splice': (47, [at(-22, -116.2)])}
+            'coupler bar 8': (-43, [(236, 236.5)]), 'coupler hooks 8': (90, [(179, 31.5)]), 'splice': (47, [at(-22, -116.2)])}
 PLATES = {'power car': 'Power car (print 2)', 'business': 'Business class body (print 3)', 'end': 'End Business class body', 'first': 'First class body', 'cafe': 'Cafe car body',
           'chassis': 'Coach chassis, trucks, wheels (print 6)'}
 
@@ -123,13 +124,15 @@ def wheels(name):
 SMALL = dict(brim_width=3, brim_type='outer_only')
 def parts(plate):
     """name, mesh, settings, support enforcer"""
-    couplers = lambda *g: [(f'coupler bar {n}', load(f'coupler_bar_{n}'), NONE, None) for n in g] + [('coupler hooks 8', load('coupler_hook_8'), NONE, None)]
+    couplers = lambda *g: [(f'coupler bar {n}', load(f'coupler_bar_{n}'), SOLID, None) for n in g] + [('coupler hooks 8', load('coupler_hook_8'), SOLID, None)]
     if plate == 'power car':
         return [('shell', load('shell_power'), SHELL, enforcer(shell_boxes(True))), ('chassis', load('chassis_power'), CHASSIS, None), ('interior', load('interior_power'), OUTER, None),
                 ('nose', load('nose'), OUTER, None), ('truck', load('truck_power'), NONE, None), *wheels('wheels_power_hollow'),
                 ('pantograph down', load('pantograph_down'), SMALL, None), ('pantograph up', load('pantograph_up'), SMALL, None), *couplers(8)]
     if plate == 'joint test':
-        return [('joint test', load('joint_test'), CHASSIS, None)]
+        ms = list(pieces(*load('coupler_test'))); tall = [np.ptp(v[:, 2]) > 5 for v, f in ms]; assert (sum(tall), len(tall)) == (3, 5)
+        return [('chassis joint', load('joint_test'), CHASSIS, None), ('couplers', join([m for m, t in zip(ms, tall) if t]), SOLID, None),
+                ('coupler pads', join([m for m, t in zip(ms, tall) if not t]), NONE, None)]                 # like the chassis they are from
     if plate == 'chassis':
         return [('chassis', load('chassis'), CHASSIS, None), ('truck', load('truck'), NONE, None), *wheels('wheels_hollow'), *couplers(5, 8, 11)]
     if plate.startswith('whole '):
@@ -267,7 +270,7 @@ def write(cars, title, settings, out):
         z.writestr('Metadata/model_settings.config', head + '<config>\n' + ''.join(conf) + ''.join(plates) + '</config>\n')
     print(out, Path(out).stat().st_size)
 
-PLACES['joint test'] = {'joint test': (0, [(128, 128)])}
+PLACES['joint test'] = {'chassis joint': (0, [(96, 128)]), 'couplers': (0, [(154.7, 131.7)]), 'coupler pads': (0, [(178.9, 127.3)])}
 
 if __name__ == '__main__':
     base = sys.argv[1] if len(sys.argv) > 1 else HERE / 'Acela_plates.3mf'
@@ -275,4 +278,4 @@ if __name__ == '__main__':
     for c in ('business', 'end', 'first', 'cafe'): PLACES['whole ' + c] = one_car(*(np.ptp(load(f'interior_{c}_{h}')[0][:, 0]) for h in ('front', 'rear')))
     write({'power car': PLATES['power car'], 'whole business': 'Business class (print 3)', 'whole end': 'End Business class', 'whole first': 'First class', 'whole cafe': 'Cafe car'},
           'Amtrak Acela Express, HO scale, one plate per car', HERE / 'Acela_plates.3mf', HERE / 'Acela_one_plate_per_car.3mf')
-    write({'joint test': 'Joint of the two-piece chassis, test'}, 'Amtrak Acela Express, HO scale, chassis joint test', HERE / 'Acela_plates.3mf', HERE / 'Joint_test.3mf')
+    write({'joint test': 'Test of the chassis joint and the couplers'}, 'Amtrak Acela Express, HO scale, test of chassis joint and couplers', HERE / 'Acela_plates.3mf', HERE / 'Joint_test.3mf')

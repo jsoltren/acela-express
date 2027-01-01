@@ -19,7 +19,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 OUT = os.path.join(ROOT, 'stl')
 COACHES = ('business', 'end', 'first', 'cafe')
 PARTS = {f'{p}_{c}{x}': 1 for c in COACHES for p, x in (('shell', ''), ('interior', '_front'), ('interior', '_rear'), ('assembled', ''))}
-PARTS.update(chassis=1, chassis_front=1, chassis_rear=1, splice=1, joint_test=3, truck=1, truck_metal=1, wheels=6, wheels_hollow=6, wheels_metal=4)             # and how many solids each should be
+PARTS.update(chassis=1, chassis_front=1, chassis_rear=1, splice=1, joint_test=3, coupler_test=5, truck=1, truck_metal=1, wheels=6, wheels_hollow=6, wheels_metal=4)             # and how many solids each should be
 PARTS.update({p: 1 for p in ('shell_power', 'nose', 'chassis_power', 'interior_power', 'assembled_power', 'truck_power', 'truck_power_metal', 'pantograph_down')},
              pantograph_up=3, wheels_power=6, wheels_power_hollow=6)
 GAPS = (5, 8, 11)                                                # coupler lengths: distance between the cars, mm
@@ -88,10 +88,15 @@ for g in GAPS:
     for o in ('business', 'power'):
         CHECKS += [('check_coupled', {'gap': g, 'other': o, 'pose': pose(RADIUS[g][0] * 25.4, o, g)[0]}, True)]
         CHECKS += [('check_coupled', {'gap': g, 'other': o, 'pose': pose(RADIUS[g][1] * 25.4, o, g, True, a)[0]}, True) for a in (-120, -60, 0, 60, 120)]
-CHECKS += [('check_coupler', {'turns': [-15, -8, 0, 8, 15]}, True), ('check_splice', {}, True), ('check_cut', {}, True), *[('check_joint', {'lift': z}, True) for z in (0, 4, 9)]]
+SWING = {'turns': [-15, -8, 0, 8, 15], 'swing': [-12, 12]}
+CHECKS += [(c, SWING, True) for c in ('check_coupler', 'check_power_coupler')]
+# The detachable coupler when one car rides higher, leans, pitches, turns, or several at once; what it must let pass, and at the end, what it must not
+CHECKS += [('check_hook', {'gap': 5, 'move': m, 'tilt': t}, True) for m, t in (([0, 0, 2], [0, 0, 0]), ([0, 0, 5], [0, 0, 0]), ([.15, 0, 0], [0, 0, 0]), ([0, .15, 0], [0, 0, 0]), ([0, 0, 0], [9, 0, 0]),
+           ([0, 0, 0], [0, 10, 0]), ([0, 0, 0], [0, 0, 2]), ([0, 0, 1], [4, 4, 1]), ([0, 0, 1], [4, -4, -1]))]
+CHECKS += [ ('check_splice', {}, True), ('check_cut', {}, True), *[('check_joint', {'lift': z}, True) for z in (0, 4, 9)]]
 CHECKS += [('check_chassis_business', {'clr': -.1, 'fresh': 'chassis'}, False), ('check_interior_first', {'yw': 15.2, 'fresh': 'interior'}, False), ('check_swing_business', {'swing': [12], 'op': [55, 56], 'fresh': 'chassis'}, False),
            ('check_halves_cafe', {'half_gap': .2}, False), ('check_axles', {'gear': 'hollow', 'hub_out': 2}, False),
-           ('check_glue', {'push': .1}, False), ('check_screws_end', {'head_d': 7}, False), ('check_hook', {'gap': 5, 'coup_fit': -.05}, False), ('check_hook', {'gap': 5, 'twist': 6}, False),
+           ('check_glue', {'push': .1}, False), ('check_screws_end', {'head_d': 7}, False), ('check_hook', {'gap': 5, 'coup_fit': -.05}, False), *[('check_hook', {'gap': 5, 'move': m, 'tilt': t}, False) for m, t in (([.25, 0, 0], [0, 0, 0]), ([0, .25, 0], [0, 0, 0]), ([0, 0, 0], [13, 0, 0]), ([0, 0, 0], [0, 15, 0]), ([0, 0, 0], [0, 0, 3]))],
            ('check_coupled', {'gap': 5, 'pose': pose(24 * 25.4, 'business', 5)[0]}, False), ('check_coupler', {'turns': [90]}, False),
            ('check_power_chassis', {'clr': -.1, 'fresh': 'chassis'}, False), ('check_power_nose', {'push': .3}, False), ('check_power_swing', {'swing': [12], 'op_r': [-42, 42], 'fresh': 'chassis'}, False),
            ('check_power_pan', {'push': -.3}, False), ('check_splice', {'sp_up': .3}, False), ('check_joint', {'pull': .3}, False), ('check_joint', {'pull': -.3}, False), ('check_power_screws', {'head_d': 7}, False)]
@@ -108,7 +113,8 @@ def source(name):
 def needs(name, defs={}):
     """The big parts that a part or check uses."""
     if name in ('check_coupled', 'check_coupler'):
-        o = defs.get('other', 'business'); return ['shell_business', 'chassis_coach'] + ([f'shell_{o}', 'chassis_power' if o == 'power' else 'chassis_coach'] if name == 'check_coupled' else [])
+        o = defs.get('other', 'business'); return ['chassis_coach'] + (['shell_business'] if name == 'check_coupled' else []) + ([f'shell_{o}', 'chassis_power' if o == 'power' else 'chassis_coach'] if name == 'check_coupled' else ['running_coach'])
+    if name == 'check_power_coupler': return ['chassis_power', 'running_power']
     c = next((c for c in COACHES + ('power',) if c in name.split('_')), 'business'); under = 'power' if c == 'power' else 'coach'
     kind = name.replace('_power', '').rsplit('_' + c, 1)[0] if name.startswith('check') else name.split('_')[0]
     if name in ('chassis_front', 'chassis_rear'): return []
@@ -182,7 +188,8 @@ def inspect(tri):
 def build(part, tmp):
     path = os.path.join(tmp, part + '.stl')
     defs = {'part': part, 'pre': tmp}
-    if part.startswith('coupler'):
+    if part == 'coupler_test': defs.update(gap=8)
+    elif part.startswith('coupler'):
         defs.update(part=part.rsplit('_', 1)[0], gap=int(part.rsplit('_', 1)[1]))
     log, t = scad(path, defs)
     if not os.path.exists(path) or 'WARNING' in log or 'ERROR' in log:

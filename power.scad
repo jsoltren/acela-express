@@ -477,7 +477,7 @@ module pan_at(i) translate([s(heads[i][0]),0,z_ins]) scale([-heads[i][1],1,1]) c
 
 // ================= Output =================
 pre = "";  fresh = "";
-gear = "";  swing = [0,6,12];  lower = [1,3,6,10];
+gear = "";  swing = [0,6,12];  turns = [0];  lower = [1,3,6,10];
 module the_shell()    if (pre=="" || fresh=="shell") shell(); else import(str(pre, "/shell_power.nef3"));
 module the_chassis()  if (pre=="" || fresh=="chassis") chassis(); else import(str(pre, "/chassis_power.nef3"));
 module the_interior() if (pre=="" || fresh=="interior") interior(); else import(str(pre, "/interior_power.nef3"));
@@ -538,6 +538,7 @@ else if (is("check_power_screws"))   touch() {
   }
   the_shell();  the_chassis();  the_interior();  trucks_on() truck();
 }
+else if (is("check_power_coupler"))  touch() { translate([x_coup,0,0]) for (a=turns) rotate(a) coup_room(2*x_pin+5); the_chassis(); for (a=swing) trucks_on(a) the_running(); }
 // pantographs on their pegs, down and up, at both places; and the parts of the raised one in each other
 else if (is("check_power_pan"))      for (i=[0,1]) touch() { translate([0,0,.02+push]) pan_at(i) { pantograph_down(); pan_raised(); } the_shell(); }
 else if (is("check_power_arm"))      intersection() { translate([0,arm_t/2,1.2+.01]) rotate([90,0,0]) linear_extrude(arm_t) arm_2d(); union() { pan_base(); translate([s(p_top[0]),0,1.2+s(p_top[1])+.92]) pan_head(); } }

@@ -58,8 +58,8 @@ None of the others is needed to build this one.
 | `pantograph_down` | 1 or 2 | lowered pantograph, one piece | 23 x 22 |
 | `pantograph_up` | 0 or 1 | raised pantograph, three pieces that plug together | 45 x 27 |
 | **Couplers, for each joint** | | | |
-| `coupler_bar_5`, `_8`, or `_11` | 1 | bar for cars that stay together | 25, 28, 31 long |
-| `coupler_hook_5`, `_8`, or `_11` | 1 | or a pair of halves that come apart | |
+| `coupler_bar_5`, `_8`, or `_11` | 1 | bar for cars that stay together | 28, 31, 34 long |
+| `coupler_hook_5`, `_8`, or `_11` | 1 | or a pair of halves that come apart | each 18 to 21 x 13 |
 | **Instead of the above** | | | |
 | `wheels`, `wheels_power` | | solid axles, to glue instead of screw | |
 | `truck_metal`, `truck_power_metal` | | trucks with smaller bearings, for bought metal wheelsets | |
@@ -80,7 +80,7 @@ Two Bambu Studio projects with everything placed and set up. Use one or the othe
 | | `plates/Acela_plates.3mf` | `plates/Acela_one_plate_per_car.3mf` |
 |---|---|---|
 | Coach chassis | **one piece: stronger, less work. Recommended** | two pieces that interlock |
-| Prints for a coach | body and interior, 6.4 to 7.4 h; chassis, trucks, and wheels, 2.6 h | one, 9.0 to 9.9 h |
+| Prints for a coach | body and interior, 6.4 to 7.4 h; chassis, trucks, and wheels, 2.9 h | one, 9.1 to 10 h |
 | Colors | silver bodies and gray chassis without painting | one color for each car |
 
 **The first can also make a car a day:** the body overnight, the chassis plate during the day. The second is for when only the nights are free.
@@ -91,26 +91,26 @@ A coach is 301 mm long, too long for the shell and a chassis in one piece to lie
 
 | Plate | Times to print for the train | Time, each | Plastic, each |
 |---|---|---|---|
-| 1, power car: everything for one | **2** | 8.4 h | 137 g |
+| 1, power car: everything for one | **2** | 8.6 h | 140 g |
 | 2, Business class body and interior | **3** | 7.2 h | 107 g |
 | 3, End Business class body and interior | **1** | 7.4 h | 109 g |
 | 4, First class body and interior | **1** | 7.1 h | 108 g |
 | 5, Cafe car body and interior | **1** | 6.4 h | 102 g |
-| 6, coach chassis, trucks, wheels, couplers | **6** | 2.6 h | 46 g |
+| 6, coach chassis, trucks, wheels, couplers | **6** | 2.9 h | 51 g |
 
-14 prints, about 75 hours and 1.2 kg of plastic.
+14 prints, about 77 hours and 1.2 kg of plastic.
 
 **`Acela_one_plate_per_car.3mf`**
 
 | Plate | Times to print for the train | Time, each | Plastic, each |
 |---|---|---|---|
-| 1, power car | **2** | 8.4 h | 137 g |
-| 2, Business class | **3** | 9.8 h | 154 g |
-| 3, End Business class | **1** | 9.9 h | 156 g |
-| 4, First class | **1** | 9.7 h | 155 g |
-| 5, Cafe car | **1** | 9.0 h | 149 g |
+| 1, power car | **2** | 8.6 h | 140 g |
+| 2, Business class | **3** | 9.9 h | 157 g |
+| 3, End Business class | **1** | 10.0 h | 159 g |
+| 4, First class | **1** | 9.8 h | 157 g |
+| 5, Cafe car | **1** | 9.1 h | 151 g |
 
-8 prints, about 75 hours and 1.2 kg. Times and weights are Bambu Studio's estimates.
+8 prints, about 76 hours and 1.2 kg. Times and weights are Bambu Studio's estimates.
 
 ![First layer of the whole Business class car on one plate, from the sliced file](docs/plate.png)
 
@@ -120,7 +120,7 @@ A coach is 301 mm long, too long for the shell and a chassis in one piece to lie
 
 - **These plates slice without warnings but have not been printed yet.** One failed part can spoil a whole plate, so print a truck, a set of wheels, and a pair of couplers by themselves first.
 - **Colors:** where a whole car is on one plate, everything has one color. In `Acela_plates.3mf`, print the bodies in silver and the chassis plate in dark gray.
-- Set in it, for the 0.4 mm nozzle: "0.12mm Fine" and Arachne walls for everything, 3 walls for the shells; outer brims for the chassis, interiors, axles, nose, and pantographs, outer and inner for the shells.
+- Set in it, for the 0.4 mm nozzle: "0.12mm Fine" and Arachne walls for everything, 3 walls for the shells, 100% infill for the couplers; outer brims for the chassis, interiors, axles, nose, and pantographs, outer and inner for the shells.
 - **Supports: a single line down the middle of the shell's ceiling,** 6 mm wide, and a little under its four screw blocks. The type is "tree (manual)," which supports only what is marked. Do not change it to "tree (auto)."
   Scrape the screw blocks flat afterwards, because the chassis seats there.
 - To print a part by itself, delete everything else from its plate. Print every part the way its STL lies.
@@ -148,7 +148,12 @@ Both halves of a `coupler_hook` are the same, so any car goes with any other, ei
 These are from the software check, with the cars just not touching; allow a little more. The same pads also take Kadee-type knuckle couplers in their boxes. There is no coupler at the nose. For other lengths:
 `openscad -o bar.stl -D 'part="coupler_bar"' -D gap=9 acela.scad`.
 
-If the hooks are too tight or too loose, change `coup_fit` in `shared.scad`.
+**Both kinds are 6 mm tall** and lie with a wide flat face against the pad under the car. The screw heads sink into them from below.
+- **The detachable ones** hold with two T-shaped tabs, side by side, in slots of the same shape. They let one car ride up to 5 mm higher than the other, lean 9 degrees, or pitch 10 degrees. Lift a car 6 mm to take them apart.
+- **Print them solid.** In the projects they are set to 100% infill. If you print an STL by itself, set that too, with the rectilinear pattern.
+- **Put the sunk side down,** with the numbers and the wide holes for the screw heads facing the track. Two halves only fit when both are this way around.
+- **Try them first:** `plates/Joint_test.3mf` has a pair, a bar, and two pieces of chassis with pads to screw them to. They should drop together by their own weight or with a light push, and not come apart when pulled.
+- If they are too tight, raise `coup_fit` in `shared.scad` by 0.04; if they rattle, lower it. Then export the `coupler_hook` files again.
 
 ## Putting it together
 **Coaches.** The front is the restroom end, with the extra narrow windows on one side.
@@ -163,7 +168,7 @@ If the hooks are too tight or too loose, change `coup_fit` in `shared.scad`.
 ![The two-piece chassis, upside down: fingers that interlock, and the plate that goes over them](docs/joint.jpg)
 
 **The two-piece chassis.** The fingers carry the load; the plate only keeps them from sliding apart again. No screws are needed.
-**Try the joint first:** `plates/Joint_test.3mf`, or `stl/joint_test.stl`, is just the ends of the two halves and the plate, cut from the real parts.
+**Try the joint first:** `plates/Joint_test.3mf` has the ends of the two halves and the plate, cut from the real parts (`stl/joint_test.stl`), and next to them the couplers (`stl/coupler_test.stl`). 54 minutes, 13 g.
 
 1. Cut the brim out from between the fingers, and scrape their bottom edges, which were on the bed.
 2. Try it dry. Lay one half upside down on a flat surface and press the other down into it from above. If it is too tight, scrape the fingers, or raise `jt_c` in `acela.scad` by 0.03 and export the halves again.
@@ -233,7 +238,7 @@ The data sheet shows only one side of the First, Cafe, and End cars. The other s
 It needs OpenSCAD, NumPy, and SciPy. It checks:
 - **Meshes:** every file is read back and must be closed, with no open or non-manifold edges and the right number of solids. PrusaSlicer gives a second opinion if it is installed. Parts must fit the bed, and the assembled cars must have the published size.
 - **Fit, for all five types of car:** shell, chassis, and interior do not touch when assembled, nor on the way in. Trucks swing 12 degrees each way with printed and bought wheels. Axles turn freely. Screw heads reach their seats. The nose and both pantographs go on. The halves of the two-piece chassis slide together, grip within 0.3 mm when pulled, fit their plate and screws, and make up the whole one.
-- **Couplers:** two coupled cars, on curves and S-curves of the radii above, for every length; the couplers swing 15 degrees; the two halves of the detachable one do not overlap.
+- **Couplers:** two coupled cars, on curves and S-curves of the radii above, for every length; the couplers swing 15 degrees without touching the chassis, or the trucks when those turn 12 degrees. The two halves of the detachable one slide together, have the play given above, and grip within 0.25 mm when pulled.
 - **Controls:** cases that must collide, to show that the checks can fail.
 
 `tools/check_gcode.py` lists the long bridges in a sliced plate and weighs its supports.

@@ -232,7 +232,7 @@ def render(tmp, draft, cpu, names):
         x = 0
         for i, (car, num, turned) in enumerate(cars):
             L = s(LP if car == "power" else LB); any_car(car, num, up[i > 0], at=(x + (L if turned else 0), y, 0), turned=turned); x += L
-            if i < len(cars)-1: part(stl("coupler_bar_5"), COPPER, lambda v: v + (x + gap/2, y, 11.52-2.8))
+            if i < len(cars)-1: part(stl("coupler_bar_5"), COPPER, lambda v: v * (1, -1, -1) + (x + gap/2, y, 11.52))
             x += gap
         return x
 
@@ -328,7 +328,7 @@ def render(tmp, draft, cpu, names):
         if name == "train":
             end = consist(); track(-250, end + 300); floor(-4); shoot(name, (-380, -700, 270), (600, 0, 0), 37, 2800, 1000, wide=3)
         elif name == "nose":
-            engine(2033, None); part(stl("coupler_bar_5"), COPPER, lambda v: v + (s(LP) + GAP/2, 0, 11.52-2.8)); coach("first", 3213, at=(s(LP) + GAP, 0, 0)); track(-150, 800); floor(-4)
+            engine(2033, None); part(stl("coupler_bar_5"), COPPER, lambda v: v * (1, -1, -1) + (s(LP) + GAP/2, 0, 11.52)); coach("first", 3213, at=(s(LP) + GAP, 0, 0)); track(-150, 800); floor(-4)
             shoot(name, (-128, -118, 44), (36, 0, 23), 70, 2000, 1200)
         elif name == "front":                    # from ahead: from a bridge, and from track level
             engine(2033, None); track(-150, 800); floor(-4); shoot(name, (-190, -46, 92), (24, 0, 25), 92, 1400, 1500, sun=(-.7, -.45, .75))
@@ -350,10 +350,10 @@ def render(tmp, draft, cpu, names):
         elif name == "cutaway":
             coach("cafe", 3318, cut=True); track(-150, 450); floor(-4); shoot(name, (60, -260, 120), (146, 0, 20), 50, 2200, 1000)
         elif name == "couplers":                 # the bars, a pair of detachable ones coupled, and one lifted out
-            for i, g in enumerate((5, 8, 11)): part(stl(f"coupler_bar_{g}"), COPPER, at=(0, 24-11*i, 0))
+            for i, g in enumerate((5, 8, 11)): part(stl(f"coupler_bar_{g}"), COPPER, at=(-2, 26-13*i, 0))      # lying as printed, so the screw heads' side is up
             h = os.path.join(tmp, "one_hook.stl"); blue = material("blue", (.05, .16, .42), .5)
-            part(h, COPPER, at=(0, -13, 0)); part(h, blue, at=(0, -13, 0), turned=True); part(h, COPPER, at=(32, 12, 0)); part(h, blue, at=(32, 12, 7), turned=True); floor(-.05)
-            shoot(name, (-14, -76, 62), (13, 3, 1), 62, 1400, 900)
+            part(h, COPPER, at=(0, -18, 0)); part(h, blue, at=(0, -18, 0), turned=True); part(h, COPPER, at=(33, 6, 0)); part(h, blue, at=(33, 6, 8), turned=True); floor(-.05)
+            shoot(name, (-14, -90, 76), (14, 0, 2), 51, 1400, 900)
         elif name == "pantographs":
             engine(2033, 1); track(-150, 450); floor(-4); shoot(name, (96, -118, 104), (193, 0, 50), 52, 1600, 1100)
         elif name == "truck":                    # coach, power car, and a wheelset that screws together, taken apart

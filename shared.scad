@@ -211,35 +211,51 @@ module check_glue(wd) intersection() {
 
 // ================= Couplers =================
 // Both kinds screw to the coupler pads with the same M2 x 6 as everything else, and turn on it. gap: distance between the bodies of the two cars, mm.
-//   coupler_bar: one flat bar from car to car, for cars that stay together. Like the semi-permanent drawbars between the real cars
+//   coupler_bar: one bar from car to car, for cars that stay together. Like the semi-permanent drawbars between the real cars
 //   coupler_hook: two of these make the same bar, and come apart by lifting one car. Each has a tab and a slot, so that all are alike and either
 //   end of a car goes to either end of another
 // The pad is 11.52 mm above the rail, as on the Amfleet, LIRR M3 and R46 models, so these fit there as well, and a Kadee-type box fits here.
-coup_t = 2.8;                                                // thickness, mm
-coup_w = 6.4;                                                // width of the eye
-coup_fit = .13;                                              // between tab and slot, all around. More: looser
+// Both hang below the pad, so they can be tall without a change to the cars. The heads of the screws sink into them from below.
+coup_h = 6;                                                  // height, mm: from 5.5 to 11.5 mm above the rail
+coup_t = 2.8;                                                // height left above the screw head
+coup_w = 8.8;                                                // width of the eye: flat against the pad, which is 10.4 wide
+coup_fit = .2;                                               // detachable ones: play between tab and slot, each side, mm. More: looser
+coup_edge = .3;                                              // bevel along the top and bottom edges, mm, against the squashed first layer
+hook_rim = [.2, .5, 1.8];                                    // detachable ones: toward the top and bottom the tab gets thinner by this much on each side, and the slot wider by this much, over this height. So they find each other, and can rock
 coup_gaps = [5, 8, 11];                                      // 5: true to scale. For the radius that each one takes see README.md
-module eye_2d(l, w) hull() { circle(d=coup_w); translate([l-.1,-w/2]) square([.1,w]); }
-module soft(h, c=.25) { linear_extrude(c+e) offset(delta=-c) children(); translate([0,0,c]) linear_extrude(h-2*c) children(); translate([0,0,h-c-e]) linear_extrude(c+e) offset(delta=-c) children(); }        // edges cut back, against the squashed first layer
+function bevel(z) = max(0, coup_edge-z);
+module layers(z0) for (i=[0:round(z0/.12)]) let($z=i*.12) translate([0,0,$z]) linear_extrude(coup_h-2*$z) children();       // a step for each layer of the print, $z from the top or bottom
+module coup_screw(x) translate([x,0,-1]) { cylinder(d=screw_clear, h=coup_h+2); translate([0,0,1+coup_t]) cylinder(d=screw_head, h=coup_h); }                          // z = 0 is against the pad
 module coupler_bar(gap) let(l=2*x_pin+gap) difference() {
-  soft(coup_t) { translate([-l/2,0]) eye_2d(l/2+.1, 4.6); translate([l/2,0]) mirror([1,0]) eye_2d(l/2+.1, 4.6); }
-  for (i=[-1,1]) translate([i*l/2,0,-1]) cylinder(d=screw_clear, h=9);
-  translate([0,0,coup_t-.4]) linear_extrude(1) text(str(gap), size=3, halign="center", valign="center");
+  layers(coup_edge+.06) offset(delta=-bevel($z)) hull() for (i=[-1,1]) translate([i*l/2,0]) circle(d=coup_w);
+  for (i=[-1,1]) coup_screw(i*l/2);
+  translate([0,0,coup_h-.5]) linear_extrude(1) text(str(gap), size=4.5, halign="center", valign="center");
 }
-// The joint is halfway between the cars. In plan: a tab with a round head, beside a slot of the same shape. Turned by 180 degrees one fits the other
-hook_y = 2.05;                                               // tab and slot, from the center line
-module tab_2d(g=0) offset(delta=g) { translate([-1,hook_y-.75]) square([3.0,1.5]); translate([2.0,hook_y]) circle(d=2.7, $fn=48); }
-module hook_2d(gap) let(l=x_pin+gap/2) {
+// The joint is halfway between the cars. Seen from above: a T-shaped tab beside a slot of the same shape. Turned by 180 degrees one fits the other.
+// The shoulders of the T are square to the pull, so it does not spread the slot, and two tabs side by side cannot turn out of their slots.
+// The slots must be open below as well as above: if A can be lifted out of B, then, as both are alike, B can be lifted out of A
+hook_y = 2.35;                                               // middle of tab and slot, from the center line
+hook_n = 2.2;  hook_h = 3.8;                                 // width of the tab's neck and of its head
+hook_x = [2.3, 4.3];                                         // the head, from the joint
+hook_f = .2;                                                 // each half ends this far before the joint
+hook_w = 6.6;                                                // half width of the block around them
+hook_b = 6.2;                                                // and its length
+hook_c = [2.6, 2.1];                                         // its corners at the joint are cut back from this far along, by this much across: on tight S-curves they pass the skirt of the other car
+module block_2d(i) hull() for (k=[-1,1]) { translate([i*hook_f-.005,k*(hook_w-hook_c[1])-.005]) square(.01); translate([i*hook_c[0]-.005,k*hook_w-.005]) square(.01); translate([i*hook_b-.005,k*hook_w-.005]) square(.01); }
+module tab_2d() offset(r=.25) offset(delta=-.25) { translate([-1,hook_y-hook_n/2]) square([1+hook_x[1],hook_n]); translate([hook_x[0],hook_y-hook_h/2]) square([hook_x[1]-hook_x[0],hook_h]); }
+module hook_2d(gap, z) let(k=max(0, 1-z/hook_rim[2])) {
   difference() {
-    union() { translate([-l,0]) eye_2d(l, 8.2); translate([-3.6,-4.35]) square([3.6-.1,8.7]); }
-    rotate(180) tab_2d(coup_fit);
-    translate([-.1,-4.4]) square([1,8.8]);
+    offset(delta=-bevel(z)) hull() { translate([-x_pin-gap/2,0]) circle(d=coup_w); block_2d(-1); }
+    rotate(180) offset(delta=coup_fit+k*hook_rim[1]) tab_2d();
+    translate([-hook_f-k*hook_rim[1],-20]) square([20,40]);
   }
-  intersection() { tab_2d(); translate([-.6,-9]) square(18); }
+  offset(delta=-k*hook_rim[0]) tab_2d();
 }
-module coupler_hook(gap) let(l=x_pin+gap/2) difference() {
-  soft(coup_t, .2) hook_2d(gap);
-  translate([-l,0,-1]) cylinder(d=screw_clear, h=9);
-}
+module coupler_hook(gap) difference() { layers(hook_rim[2]) hook_2d(gap, $z); coup_screw(-x_pin-gap/2); }
 // For the plates: everything for one end of a car
-module couplers(gap) for (i=[0,1]) translate([0,i*11,0]) coupler_hook(gap);
+module couplers(gap) for (i=[0,1]) translate([0,i*15,0]) coupler_hook(gap);
+// The room that either kind takes up, from its screw toward a second one at this distance, and a little more than its height
+module coup_room(l) translate([0,0,z_coup-coup_h-.02]) linear_extrude(coup_h) {
+  hull() for (x=[0,l]) translate([x,0]) circle(d=coup_w);
+  for (i=[0,1]) hull() { translate([i*l,0]) circle(d=coup_w); translate([l/2,0]) block_2d(2*i-1); }
+}

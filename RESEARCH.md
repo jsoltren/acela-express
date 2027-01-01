@@ -107,7 +107,7 @@ As delivered: bare stainless steel, dark gray skirts, a red stripe along the bot
 New in this project. All of them use the pads that the M3 and Amfleet models have for Kadee-type boxes, 11.52 mm above the rail, with an M2 x 6 screw 7 mm from the end of the body.
 
 - **`coupler_bar`** is one piece with two eyes. Like the draw bars of the real train, it stays on.
-- **`coupler_hook`** is the same bar in two equal halves, each with a tab and a slot. They come apart by lifting one car. As both halves are alike, any car goes with any other, either way around.
+- **`coupler_hook`** is the same in two equal halves, each with a tab and a slot. They come apart by lifting one car. As both halves are alike, any car goes with any other, either way around.
 - The body of a coach is long, and on curves the corners meet before anything else does. The bars come in three lengths, which set the gap between the cars. `tools/build.py` places two coupled cars on a curve, with the trucks on the center line of
   the track, and tests all pairs of a coach with a coach or a power car:
 
@@ -119,7 +119,30 @@ New in this project. All of them use the pads that the M3 and Amfleet models hav
 
 - Those are the tightest radii that were tested free of contact, with no play in the trucks and no superelevation. Allow a little more.
 - Trucks swing 12 degrees each way, enough for a 20" radius.
-- Between tab and slot there is 0.13 mm all around (`coup_fit`). This is from experience with the axle clips and sleeves of the other projects, **not from a print of this part.**
+- Between tab and slot there is 0.2 mm on each side (`coup_fit`), **not yet tried in a print.** `plates/Joint_test.3mf` is for that.
+
+**Second version of the couplers.** The first was 2.8 mm tall, with round heads on the tabs, and looked flimsy. It was: the wall outside of each slot was only 0.8 mm thick.
+
+| | First | Now |
+|---|---|---|
+| Height | 2.8 mm | 6 mm |
+| Wall outside of the slot | 0.8 mm | 1.9 mm |
+| Pull that breaks that wall, the weakest place | 46 N | 280 N |
+| Pull that breaks the necks of the two tabs | 320 N | 1000 N |
+| Section modulus of the necks against bending up or down | 3.5 mm3 | 23 mm3 |
+| One car can ride higher by | less than 2.8 mm | 5 mm |
+| Play along and across, each way | 0.13 mm | 0.2 mm |
+| One car can lean | 6 degrees | 9 degrees |
+| One car can pitch | 7.5 degrees | 10 degrees |
+| One half can turn sideways in the other | 2.5 degrees | 2 degrees |
+
+- The forces are arithmetic, layer by layer because the edges are thinner than the middle, with 40 N/mm2 for PLA along its layers. Good for comparing the two, **not measured.** The angles are the largest of a series of tries in OpenSCAD that stayed free of contact, one motion at a time.
+- **They are printed solid,** 100% infill, which the forces above assume. In the G-code of every coupler there is as much plastic as in the model, times the 0.98 flow of the filament profile.
+- **Height** comes from below the pad, so nothing on the cars changed: the couplers now reach down to 5.5 mm above the rail. The heads of the screws are sunk, which leaves the same 2.8 mm above them, and the same hold in the pad.
+- **Flat where it matters:** the eye has a flat face 8.8 mm wide against the pad instead of 6.4. The shoulders of the T are square to the pull, so they do not spread the slot, and two of them side by side do not turn out of it. On curves the couplers turn on their screws, not in this joint.
+- **Height alone made it stiffer, not freer:** with nearly straight sides it could pitch only 6.5 degrees, less than before. So toward the top and bottom, over 1.8 mm, the slots get 0.5 mm wider on each side and the tabs 0.2 mm thinner, which also leads one half into the other.
+- **The corners at the joint are beveled.** With square corners the joint hit the skirt of the other car on the 30" S-curve, with the 11 mm couplers. `check_coupled` found it.
+- **The slots have no floor.** With two equal halves it is not possible: a floor under the other half's tab would stop that half from sinking, and, as both are alike, its floor would stop this one from being lifted out. They could not be put together at all.
 
 ## Plates
 Two projects, both written by `plates/make_plates.py`:
@@ -130,7 +153,7 @@ Two projects, both written by `plates/make_plates.py`:
 | `Acela_one_plate_per_car.3mf` | everything for one car on one plate, chassis in two pieces | one print a night, one car a day |
 
 The power car's plate is the same in both. All eleven plates were sliced with Bambu Studio 2.9.2 from the command line with `--debug 2`, which shows its slicing
-warnings: there are none. For the power car the program also logs some 20 internal messages, "ZFiller: encounter idx from clip," without saying what they mean; its G-code shows nothing unusual. The G-code was measured with `tools/check_gcode.py`. Not checked: opening the projects in the program's window, and a print of them.
+warnings: there are none. For the power car the program also logs some 20 internal messages, "ZFiller: encounter idx from clip," without saying what they mean; its G-code shows nothing unusual. For the test plate it logs one "Detected missing Voronoi vertex," which it works around by itself. The G-code was measured with `tools/check_gcode.py`. Not checked: opening the projects in the program's window, and a print of them.
 
 - **Why `Acela_plates.3mf` has two plates for a coach:** two long parts can lie side by side at 45 degrees on a 256 mm bed only if they are short enough. The M3's and the Amfleet's bodies are; the Acela's coach is 301 mm long, and with its shell on
   the diagonal only 25 mm are left beside it for a second part of that length. The chassis is 33 mm wide.

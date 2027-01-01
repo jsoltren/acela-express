@@ -10,7 +10,7 @@
 include <shared.scad>
 
 /* [What to render] */
-part = "assembly_business"; // [assembly_business, assembly_end, assembly_first, assembly_cafe, assembled_business, assembled_end, assembled_first, assembled_cafe, shell_business, shell_end, shell_first, shell_cafe, chassis, interior_business_front, interior_business_rear, interior_end_front, interior_end_rear, interior_first_front, interior_first_rear, interior_cafe_front, interior_cafe_rear, truck, truck_metal, wheels, wheels_hollow, wheels_metal, coupler_bar, coupler_hook]
+part = "assembly_business"; // [assembly_business, assembly_end, assembly_first, assembly_cafe, assembled_business, assembled_end, assembled_first, assembled_cafe, shell_business, shell_end, shell_first, shell_cafe, chassis, interior_business_front, interior_business_rear, interior_end_front, interior_end_rear, interior_first_front, interior_first_rear, interior_cafe_front, interior_cafe_rear, truck, truck_metal, wheels, wheels_hollow, wheels_metal, coupler_bar, coupler_hook, joint_test, coupler_test]
 gap = 5;                                     // couplers: distance between the bodies of the cars, mm. 5 is true to scale
 plate_angle = -45;                           // the long parts lie diagonally on a 256 mm bed, clear of the front left corner
 
@@ -479,7 +479,7 @@ module assembled() {
     axles() { wheelset(wheel_d); for (k=[-1,1]) translate([0,k*(tr_y-1.1),0]) rotate([90,0,0]) cylinder(d=journal_d+.6, h=1.2, center=true); }
   }
 }
-other = "business";  pose = [s(Lb)+gap,0,0];  turns = [-20,0,20];  twist = 0;  sp_up = 0;  pull = 0;  lift = 0;
+other = "business";  pose = [s(Lb)+gap,0,0];  turns = [-20,0,20];  move = [0,0,0];  tilt = [0,0,0];  sp_up = 0;  pull = 0;  lift = 0;
 module end_of(far) intersection() { union() children(); translate([far ? s(Lb)-60 : other=="power" ? s(827)-60 : -10,-50,0]) cube([70,100,100]); }
 module diag() rotate(plate_angle) translate([-s(Lb)/2,0,0]) children();
 function is(name) = part == name;
@@ -497,6 +497,9 @@ else if (is("splice"))            translate([-s(x_cut),0,0]) rotate([180,0,0]) t
 // only the joint of the two-piece chassis, with its plate, to try the fit: 32 mm of the real parts, lying as they are printed
 else if (is("joint_test"))      { for (r=[0,1]) translate([(r?1:-1)*11,0,zf]) rotate([180,0,0]) translate([-s(x_cut),0,0]) intersection() { chassis_cut(r==1); translate([s(x_cut)-16,-50,-5]) cube([32,100,60]); }
                                   translate([0,36,0]) translate([-s(x_cut),0,0]) rotate([180,0,0]) translate([0,0,-z_sp-sp[2]]) splice(); }
+// the couplers by themselves: a detachable pair, a bar, and the ends of two chassis with their pads, to screw them to
+else if (is("coupler_test"))    { couplers(gap);  translate([0,29,0]) coupler_bar(gap);
+                                  for (i=[0,1]) translate([16,-4+i*26,zf]) rotate([180,0,0]) intersection() { chassis(); translate([-5,-10,-5]) cube([19,20,60]); } }
 else if (has(part, "interior_") && has(part, "_front")) translate([0,0,-zf]) half(true) the_interior();
 else if (has(part, "interior_") && has(part, "_rear"))  translate([-s(x_half),0,-zf]) half(false) the_interior();
 else if (is("truck"))         rotate([180,0,0]) translate([0,0,-z_piv]) truck();             // turned over as well
@@ -537,13 +540,13 @@ else if (is("check_cut"))      difference() { chassis(); chassis_cut(false); cha
                                  translate([0,0,-5]) linear_extrude(60) difference() { cut_2d(2*jt_c+.01); cut_2d(-2*jt_c-.01); } }
 else if (is("check_glue"))     check_glue(wheel_d);
 // Two cars coupled on a curve. This car's far end meets the other one, which tools/build.py places: pose = [x, y, angle] of its axes, from this car's.
-// other: "business" (its X = 0 end) or "power" (its rear end). The coupler is one bar here, as wide as the detachable one
+// other: "business" (its X = 0 end) or "power" (its rear end). The coupler is one bar here, as wide as the detachable one where that is wider
 else if (is("check_coupled"))  let(p1=[s(Lb)-x_pin,0], q=[other=="power" ? s(827)-x_pin : x_pin,0],
     p2=[pose[0]+q[0]*cos(pose[2]), pose[1]+q[0]*sin(pose[2])], d=p2-p1) touch() {
-  union() { translate([p1[0],p1[1],z_coup-coup_t-.02]) rotate(atan2(d[1],d[0])) linear_extrude(coup_t) hull() for (x=[0,norm(d)]) translate([x,0]) circle(d=coup_w);  end_of(true) { the_shell(); the_chassis(); } }
+  union() { translate([p1[0],p1[1],0]) rotate(atan2(d[1],d[0])) coup_room(norm(d));  end_of(true) { the_shell(); the_chassis(); } }
   translate([pose[0],pose[1],0]) rotate(pose[2]) end_of(false) { import(str(pre, "/shell_", other, ".nef3")); import(str(pre, "/chassis_", other=="power" ? "power" : "coach", ".nef3")); }
 }
-// the coupler against the car it is on
-else if (is("check_coupler"))  intersection() { the_chassis(); translate([s(Lb)-x_pin,0,z_coup-coup_t-.02]) for (a=turns) rotate(a) linear_extrude(coup_t) hull() for (x=[0,20]) translate([x,0]) circle(d=coup_w); }
-// one detachable coupler in the other; lift: raised by that much on the way out
-else if (is("check_hook"))     intersection() { coupler_hook(gap); for (z=[0,1.5]) translate([0,0,z]) rotate(180+twist) coupler_hook(gap); }
+// the coupler against the car it is on, and against its trucks
+else if (is("check_coupler"))  touch() { translate([s(Lb)-x_pin,0,0]) for (a=turns) rotate(a) coup_room(2*x_pin+gap); the_chassis(); for (a=swing) trucks_on(a) the_running(); }
+// one detachable coupler in the other. move: shifted by this much, mm; tilt: turned about the middle of the joint, degrees: [one rail higher, one end higher, to the side]
+else if (is("check_hook"))     intersection() { coupler_hook(gap); translate([0,0,coup_h/2]) translate(move) rotate(tilt) translate([0,0,-coup_h/2]) rotate(180) coupler_hook(gap); }
