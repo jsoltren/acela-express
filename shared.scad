@@ -14,7 +14,7 @@ relief = 0.35;   // height of raised trim
 /* [Hardware] */
 journal_d   = 3.6;   // what turns in the truck: the printed axle
 clip_grip   = 0.32;  // truck: how much narrower than the axle the mouth of its bearings is. More holds the axle tighter; over .4 the clips may break
-axle_fit    = 0.12;  // how much wider than the axle the recess in the back of a wheel is, where it grips. Holes print small, so this is a push fit
+axle_fit    = 0.02;  // how much wider than the axle the recess in the back of a wheel is, where it grips. Settled in print, among -0.06, -0.02, 0.02, and 0.06; 0.12 was too loose. It leaves room for axles that are a hair wider at the end with the brim
 wheel_hole  = 1.8;   // wheels_hollow: hole through each wheel. The screw cuts into it
 axle_bore   = 2.0;   // wheels_hollow: bore of the axle. It prints narrower, so an M2 self-tapping screw grips
 hub_out     = -0.7;  // wheels_hollow: where the screw head sits, from the face of the wheel: sunk, to clear the side frames of the truck
@@ -131,22 +131,26 @@ module tread(wd, $fn=128) {
   cylinder(d=wd, h=2.6);
 }
 wheel_gap = 14.4;                                            // between the backs of the wheels
-socket_d  = 2.1;                                             // depth of the recess in the back of each wheel: leaves .5 behind it
+hub_h     = 3.5;                                             // the hub, from the back of the wheel. The truck's frame starts at 4.5, and the axle can slide .75 sideways
+socket_d  = 3.1;                                             // depth of the recess in the back of each wheel: leaves .4 of the hub behind it
+hub_d     = 5.4;                                             // leaves two lines of plastic around the recess
 lobe      = .1;                                              // the recess grips the axle along three lines, and is this much wider between them: room for glue and air
 // Dished plate, hub, and the end of the axle standing out of it. disc: brake disc on the face, as on the power cars. solid: without the recess, as when glued up
-module wheel(wd, disc=false, solid=false) difference() {
+// fit: see axle_fit. dots: marks on the back, for the test pieces
+module wheel(wd, disc=false, solid=false, fit=axle_fit, dots=0) difference() {
   union() {
     difference() {
       tread(wd);
-      translate([0,0,disc ? 2.25 : 1.9]) difference() { cylinder(d1=wd-(disc ? 1.7 : 2.6), d2=wd-1.4, h=.8); translate([0,0,-1]) cylinder(d=4.8, h=3); }
+      translate([0,0,disc ? 2.25 : 1.9]) difference() { cylinder(d1=wd-(disc ? 1.7 : 2.6), d2=wd-1.4, h=.8); translate([0,0,-1]) cylinder(d=hub_d, h=3); }
       if (disc) for (a=[0:30:330]) rotate(a) translate([wd/2-1.7,0,2.0]) cylinder(d=.6, h=2, $fn=16);                                   // bolts of the disc
     }
-    cylinder(d=2.4, h=2.9);
+    cylinder(d=hub_d, h=2.6);  translate([0,0,2.6-e]) cylinder(d1=hub_d, d2=hub_d-.5, h=hub_h-2.6+e);
   }
   if (!solid) {
-    translate([0,0,-1]) linear_extrude(1+socket_d) polygon([for (a=[0:3:357]) ((journal_d+axle_fit)/2 + lobe*(1-cos(3*a))/2)*[cos(a),sin(a)]]);
+    translate([0,0,-1]) linear_extrude(1+socket_d) polygon([for (a=[0:3:357]) ((journal_d+fit)/2 + lobe*(1-cos(3*a))/2)*[cos(a),sin(a)]]);
     translate([0,0,-e]) cylinder(d1=journal_d+.95, d2=journal_d+.25, h=.35);       // against the squashed first layer
   }
+  for (i=[1:1:dots]) rotate(90+i*25) translate([3.75,0,-1]) cylinder(d=1, h=1.5, $fn=16);
 }
 // Axle: both ends go into the recesses, down to the bottom, which sets the gauge. The dimples hold glue and clear a sagging recess
 module axle() difference() {
@@ -155,8 +159,8 @@ module axle() difference() {
   for (z=[-1,l-.3]) translate([0,0,z]) cylinder(d=1.8, h=1.3);
 }
 // For one truck: 4 wheels and 2 axles
-module wheels(wd, disc=false) {
-  for (i=[0,1], j=[0,1]) translate([i*(wd+3.5), j*(wd+3.5), 0]) wheel(wd, disc);
+module wheels(wd, disc=false, fits=[axle_fit,axle_fit,axle_fit,axle_fit], dots=false) {
+  for (i=[0,1], j=[0,1]) translate([i*(wd+3.5), j*(wd+3.5), 0]) wheel(wd, disc, fit=fits[2*i+j], dots=dots ? 2*i+j+1 : 0);
   for (i=[0,1]) translate([2*wd+7+i*7, wd/2+1.75, 0]) axle();
 }
 // The same for one truck, to screw together: 4 wheels and 2 hollow axles. The axle butts against the backs of the wheels, which sets the gauge,
@@ -220,7 +224,7 @@ module check_glue(wd) intersection() {
 coup_h = 6;                                                  // height, mm: from 5.5 to 11.5 mm above the rail
 coup_t = 2.8;                                                // height left above the screw head
 coup_w = 8.8;                                                // width of the eye: flat against the pad, which is 10.4 wide
-coup_fit = .16;                                              // detachable ones: play between tab and slot, each side, mm. More: looser. Printed: 0.2 without a catch fell apart, 0.12 with a hard catch was too tight for a child
+coup_fit = .16;                                              // detachable ones: play between tab and slot, each side, mm. More: looser. Printed: 0.16 is right, with the catch below; 0.2 without a catch fell apart, 0.12 with a hard catch was too tight for a child
 coup_edge = .3;                                              // bevel along the top and bottom edges, mm, against the squashed first layer
 hook_rim = [.2, .45, 1.8];                                   // detachable ones: toward the top and bottom the tab gets thinner by this much on each side, and the slot wider by this much, over this height. So they find each other, and can rock
 coup_gaps = [5, 8, 11];                                      // 5: true to scale. For the radius that each one takes see README.md
@@ -254,7 +258,7 @@ module hook_2d(gap, z, fit) let(k=max(0, 1-z/hook_rim[2])) {
 }
 // The catch, which keeps the halves from sliding apart up or down: the end of the slot is a leaf spring with a ridge across it, and the tip of the tab has a groove.
 // It gives way when a car is lifted, and presses the shoulders of the tab against the slot, so that they do not rattle
-leaf_t = .6;  leaf_gap = .75;                                // thickness of the spring, and the room behind it: more than it ever needs, 2*coup_fit+catch_g[0]+catch_p, or it jams when the cars are pushed together
+leaf_t = .6;  leaf_gap = .75;                                // thickness of the spring (printed: .7 a little snug, .6 perfect, .5 a tiny bit loose), and the room behind it: more than it ever needs, 2*coup_fit+catch_g[0]+catch_p, or it jams when the cars are pushed together
 assert(leaf_gap >= 2*coup_fit+catch_g[0]+catch_p+.15);
 leaf_y = 2.6;                                                // it is rooted here, and its free end is at the outside of the slot. Longer would be softer, but the cut weakens the coupler
 catch_g = [.2, .75];                                         // groove: depth, and half height of its bottom. More depth: holds harder

@@ -70,10 +70,8 @@ def prepare(tmp, family):
     loose = lambda k, what: f"translate([0,{k}*7.2,0]) rotate([{-90*k},0,0]) {{ {what} }}"
     hole = "translate([14,-30,s(58)]) cube([250,29.5,60]);"                       # for the look inside: the near wall is taken away over most of its length
     jobs += [scad(tmp, "wheelset", coach, "wheelset(wheel_d);"), scad(tmp, "wheelset_power", power, "wheelset(wheel_d, true);"), scad(tmp, "glass", coach, glass), scad(tmp, "glass_power", power, pglass),
-             scad(tmp, "nose", power, "nose();"), scad(tmp, "pan_raised", power, "pan_raised();"), scad(tmp, "rod", coach, "rotate([90,0,0]) translate([0,0,-wheel_gap/2]) hollow_axle();"),
-             scad(tmp, "disks", coach, "".join(loose(k, "translate([0,0,4]) hollow_wheel(wheel_d);") for k in (-1, 1))),
-             scad(tmp, "screws", coach, "".join(loose(k, "translate([0,0,10]) difference() { union() { cylinder(d=2, h=6); translate([0,0,5.99]) cylinder(d1=5, d2=4.2, h=1.7); }"
-                  " for (a=[0,90]) rotate(a) translate([-1.3,-.3,6.9]) cube([2.6,.6,2]); }") for k in (-1, 1))),
+             scad(tmp, "nose", power, "nose();"), scad(tmp, "pan_raised", power, "pan_raised();"), scad(tmp, "rod", coach, "rotate([90,0,0]) translate([0,0,-wheel_gap/2-socket_d]) axle();"),
+             scad(tmp, "disks", coach, "".join(loose(k, "translate([0,0,9]) wheel(wheel_d);") for k in (-1, 1))),
              scad(tmp, "one_hook", coach, "coupler_hook(8);")]
     jobs += [scad(tmp, f"shell_cut_{c}", coach, f'type="{c}"; one={"true" if c == "first" else "false"};\ntranslate([0,0,-s(z_sill)]) diag() difference() {{ shell(); {hole} }}') for c in ("first", "cafe")]
     if family:                                    # the other projects' own scripts draw their decals; they run apart from this one because each has a decals.py
@@ -358,7 +356,7 @@ def render(tmp, draft, cpu, names):
             engine(2033, 1); track(-150, 450); floor(-4); shoot(name, (96, -118, 104), (193, 0, 50), 52, 1600, 1100)
         elif name == "truck":                    # coach, power car, and a wheelset that screws together, taken apart
             truck(at=(-28, 8, 0)); truck(0, "power", at=(24, 8, 0)); floor(-.72)
-            for f, mat in (("rod", DARK), ("disks", STEEL), ("screws", STEEL)): part(os.path.join(tmp, f + ".stl"), mat, at=(62, 4, 5.25))
+            for f, mat in (("rod", DARK), ("disks", STEEL)): part(os.path.join(tmp, f + ".stl"), mat, at=(62, 4, 5.25))
             shoot(name, (-12, -175, 92), (7, 5, 3), 50, 1800, 800)
         elif name == "joint":                    # the chassis in two pieces, upside down as when they are put together
             for half, dx, mat in (("front", -8, material("one half", (.13, .20, .32), .55)), ("rear", 8, material("other half", (.30, .31, .33), .55))): part(stl("chassis_" + half), mat, straight, at=(-s(476) + dx, 0, 0))

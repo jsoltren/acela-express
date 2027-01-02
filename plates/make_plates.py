@@ -28,7 +28,7 @@ SUPPORT = dict(enable_support=1, support_type='tree(manual)', support_on_build_p
 OUTER = dict(brim_width=5, brim_type='outer_only')
 NONE = dict(brim_type='no_brim')
 SHELL = dict(SUPPORT, brim_width=4.5, brim_type='outer_and_inner', wall_loops=3)
-SOLID = dict(NONE, sparse_infill_density='100%', sparse_infill_pattern='zig-zag')                     # couplers: plastic all the way through. Zig-zag is rectilinear; not every pattern can do 100%
+SOLID = dict(NONE, sparse_infill_density='100%', sparse_infill_pattern='zig-zag')                     # couplers, and wheels to glue: plastic all the way through. Zig-zag is rectilinear; not every pattern can do 100%
 CHASSIS = dict(brim_width=4.5, brim_type='outer_only')
 
 # Where the parts go: degrees counterclockwise from the way the STL lies, and the middle of the outline on the bed. The long parts lie at 45 degrees in
@@ -119,7 +119,8 @@ def wheels(name):
     tall = [m for m in ms if np.ptp(m[0][:, 2]) > 8]
     flat = [m for m in ms if np.ptp(m[0][:, 2]) <= 8]
     assert len(tall) == 2 and len(flat) == 4, (len(tall), len(flat))
-    return [('wheels', join(flat), NONE, None), ('axle', tall[0], OUTER, None)]
+    glued = 'hollow' not in name
+    return [('wheels', join(flat), SOLID if glued else NONE, None), ('axle', tall[0], {**SOLID, **OUTER} if glued else OUTER, None)]
 
 SMALL = dict(brim_width=3, brim_type='outer_only')
 def parts(plate):
@@ -127,19 +128,19 @@ def parts(plate):
     couplers = lambda *g: [(f'coupler bar {n}', load(f'coupler_bar_{n}'), SOLID, None) for n in g] + [('coupler hooks 8', load('coupler_hook_8'), SOLID, None)]
     if plate == 'power car':
         return [('shell', load('shell_power'), SHELL, enforcer(shell_boxes(True))), ('chassis', load('chassis_power'), CHASSIS, None), ('interior', load('interior_power'), OUTER, None),
-                ('nose', load('nose'), OUTER, None), ('truck', load('truck_power'), NONE, None), *wheels('wheels_power_hollow'),
+                ('nose', load('nose'), OUTER, None), ('truck', load('truck_power'), NONE, None), *wheels('wheels_power'),
                 ('pantograph down', load('pantograph_down'), SMALL, None), ('pantograph up', load('pantograph_up'), SMALL, None), *couplers(8)]
     if plate == 'joint test':
         ms = list(pieces(*load('coupler_test'))); tall = [np.ptp(v[:, 2]) > 5 for v, f in ms]; assert (sum(tall), len(tall)) == (3, 5)
         return [('chassis joint', load('joint_test'), CHASSIS, None), ('couplers', join([m for m, t in zip(ms, tall) if t]), SOLID, None),
                 ('coupler pads', join([m for m, t in zip(ms, tall) if not t]), NONE, None)]                 # like the chassis they are from
     if plate == 'fits':
-        return [('chassis joint', load('joint_fits'), NONE, None), ('couplers', load('coupler_fits'), SOLID, None)]
+        return [('chassis joint', load('joint_fits'), NONE, None), *wheels('wheel_fits')]
     if plate == 'chassis':
-        return [('chassis', load('chassis'), CHASSIS, None), ('truck', load('truck'), NONE, None), *wheels('wheels_hollow'), *couplers(5, 8, 11)]
+        return [('chassis', load('chassis'), CHASSIS, None), ('truck', load('truck'), NONE, None), *wheels('wheels'), *couplers(5, 8, 11)]
     if plate.startswith('whole '):
         c = plate[6:]; return parts(c) + [('chassis front', load('chassis_front'), CHASSIS, None), ('chassis rear', load('chassis_rear'), CHASSIS, None), ('splice', load('splice'), NONE, None),
-                                          ('truck', load('truck'), NONE, None), *wheels('wheels_hollow'), *couplers(8)]
+                                          ('truck', load('truck'), NONE, None), *wheels('wheels'), *couplers(8)]
     return [('shell', load(f'shell_{plate}'), SHELL, enforcer(shell_boxes(False))), ('interior front', load(f'interior_{plate}_front'), OUTER, None), ('interior rear', load(f'interior_{plate}_rear'), OUTER, None)]
 
 # --- checks: how far apart the parts are
@@ -273,7 +274,7 @@ def write(cars, title, settings, out):
     print(out, Path(out).stat().st_size)
 
 PLACES['joint test'] = {'chassis joint': (0, [(96, 128)]), 'couplers': (0, [(154.7, 131.7)]), 'coupler pads': (0, [(178.9, 127.3)])}
-PLACES['fits'] = {'chassis joint': (0, [(128, 152)]), 'couplers': (0, [(128, 112)])}
+PLACES['fits'] = {'chassis joint': (0, [(112, 128)]), 'wheels': (0, [(150, 128)]), 'axle': (0, [(176, 120), (176, 136)])}
 
 if __name__ == '__main__':
     base = sys.argv[1] if len(sys.argv) > 1 else HERE / 'Acela_plates.3mf'
@@ -282,4 +283,4 @@ if __name__ == '__main__':
     write({'power car': PLATES['power car'], 'whole business': 'Business class (print 3)', 'whole end': 'End Business class', 'whole first': 'First class', 'whole cafe': 'Cafe car'},
           'Amtrak Acela Express, HO scale, one plate per car', HERE / 'Acela_plates.3mf', HERE / 'Acela_one_plate_per_car.3mf')
     write({'joint test': 'Test of the chassis joint and the couplers'}, 'Amtrak Acela Express, HO scale, test of chassis joint and couplers', HERE / 'Acela_plates.3mf', HERE / 'Joint_test.3mf')
-    write({'fits': 'Chassis joint, and couplers with three springs'}, 'Amtrak Acela Express, HO scale, test of fits', HERE / 'Acela_plates.3mf', HERE / 'Fit_test.3mf')
+    write({'fits': 'Chassis joint, and wheels to glue in four fits'}, 'Amtrak Acela Express, HO scale, test of fits', HERE / 'Acela_plates.3mf', HERE / 'Fit_test.3mf')

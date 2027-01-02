@@ -17,8 +17,8 @@ The first Acela Express as delivered, 2000 to about 2002: two power cars and six
 - **The nose is sealed.** Its hatch is only engraved.
 - **Decals** for all eight cars of one real train, Trainset 13.
 
-Made for a Bambu X1C in PLA, with the standard **0.4 mm nozzle for every part**. **So far only the chassis joint and the couplers have been test-printed;** both were changed after each of two prints, and **the present fits are not printed yet,** see "Couplers." Everything passes the software checks under "Rebuilding," and the screws, axle clips, and wheels are those of the M3 and Amfleet below.
-Before a whole car, print `plates/Fit_test.3mf`, one truck, and one set of wheels.
+Made for a Bambu X1C in PLA, with the standard **0.4 mm nozzle for every part**. **Test-printed so far: the couplers, the joint of the two-piece chassis, and the glued wheels. All three fit;** nothing else has been printed yet. Everything passes the software checks under "Rebuilding," and the screws, axle clips, and wheels are those of the M3 and Amfleet below.
+Before a whole car, print one truck and try the wheels in it. If your printer or plastic is another one, print `plates/Fit_test.3mf` too: the chassis joint, and wheels in four fits.
 
 **For other projects:** what the test prints taught about clearances, snap catches, and solid parts is in [RESEARCH.md](RESEARCH.md#for-other-projects).
 
@@ -49,26 +49,26 @@ None of the others is needed to build this one.
 | `chassis` | 1 | floor, skirts, underfloor boxes. **The same for all four types** | 235 x 235 on the bed |
 | or `chassis_front`, `chassis_rear`, `splice` | 1 each | the same chassis in two pieces that interlock, and the plate over the joint | 121 x 121 and 138 x 138 on the bed, 25 x 23 |
 | `truck` | 2 | coach truck in one piece | 42 x 31 |
-| `wheels_hollow` | 2 | 4 wheels, 36 in, and 2 hollow axles, to screw together | |
+| `wheels` | 2 | 4 wheels, 36 in, and 2 axles, to glue | |
 | **Each power car** | | | |
 | `shell_power` | 1 | body from the cab to the rear, with roof equipment | 181 x 181 on the bed |
 | `nose` | 1 | nose cone with the plow, glued on in front of the cab | 30 x 33 x 23 |
 | `chassis_power` | 1 | floor, skirts, belly | 180 x 180 on the bed |
 | `interior_power` | 1 | cab with desk and seats, machinery room | 174 x 174 on the bed |
 | `truck_power` | 2 | power truck in one piece | 40 x 29 |
-| `wheels_power_hollow` | 2 | 4 wheels, 40 in, with brake discs, and 2 hollow axles | |
+| `wheels_power` | 2 | 4 wheels, 40 in, with brake discs, and 2 axles, to glue | |
 | `pantograph_down` | 1 or 2 | lowered pantograph, one piece | 23 x 22 |
 | `pantograph_up` | 0 or 1 | raised pantograph, three pieces that plug together | 45 x 27 |
 | **Couplers, for each joint** | | | |
 | `coupler_bar_5`, `_8`, or `_11` | 1 | bar for cars that stay together | 28, 31, 34 long |
 | `coupler_hook_5`, `_8`, or `_11` | 1 | or a pair of halves that come apart | each 18 to 21 x 13 |
 | **Instead of the above** | | | |
-| `wheels`, `wheels_power` | | solid axles, to glue instead of screw | |
+| `wheels_hollow`, `wheels_power_hollow` | 2 | wheels and hollow axles to screw together instead of gluing: 8 more screws for each car | |
 | `truck_metal`, `truck_power_metal` | | trucks with smaller bearings, for bought metal wheelsets | |
 | `wheels_metal` | | not wheels, but sleeves to put bought wheelsets in the regular trucks | |
 | `assembled_...` | | a whole car fused into one solid, to look at and share | |
 
-Also needed: **M2 x 6 self-tapping screws** with 5 mm pan heads, 14 for each car (4 for the shell, 2 for the trucks, 8 for the wheels) and 2 for each coupler: 126 for the train. The two-piece chassis needs glue, or 2 more for each coach. Glue for the interiors and noses, and clear sheet for the windows.
+Also needed: **M2 x 6 self-tapping screws** with 5 mm pan heads, 6 for each car (4 for the shell, 2 for the trucks) and 2 for each coupler: **62 for the train.** With wheels that screw together it is 126. The two-piece chassis needs glue, or 2 more for each coach. Glue for the wheels, interiors, and noses, and clear sheet for the windows.
 
 ![Exploded view of the power car: nose, shell, pantographs, interior, chassis, trucks](docs/power.jpg)
 
@@ -82,7 +82,7 @@ Two Bambu Studio projects with everything placed and set up. Use one or the othe
 | | `plates/Acela_plates.3mf` | `plates/Acela_one_plate_per_car.3mf` |
 |---|---|---|
 | Coach chassis | **one piece: stronger, less work. Recommended** | two pieces that interlock |
-| Prints for a coach | body and interior, 6.4 to 7.4 h; chassis, trucks, and wheels, 2.9 h | one, 9.1 to 10.1 h |
+| Prints for a coach | body and interior, 6.4 to 7.4 h; chassis, trucks, and wheels, 3.1 h | one, 9.2 to 10.2 h |
 | Colors | silver bodies and gray chassis without painting | one color for each car |
 
 **The first can also make a car a day:** the body overnight, the chassis plate during the day. The second is for when only the nights are free.
@@ -93,26 +93,26 @@ A coach is 301 mm long, too long for the shell and a chassis in one piece to lie
 
 | Plate | Times to print for the train | Time, each | Plastic, each |
 |---|---|---|---|
-| 1, power car: everything for one | **2** | 8.6 h | 139 g |
+| 1, power car: everything for one | **2** | 8.8 h | 140 g |
 | 2, Business class body and interior | **3** | 7.2 h | 107 g |
 | 3, End Business class body and interior | **1** | 7.4 h | 109 g |
 | 4, First class body and interior | **1** | 7.1 h | 108 g |
 | 5, Cafe car body and interior | **1** | 6.4 h | 102 g |
-| 6, coach chassis, trucks, wheels, couplers | **6** | 2.9 h | 51 g |
+| 6, coach chassis, trucks, wheels, couplers | **6** | 3.1 h | 52 g |
 
-14 prints, about 77 hours and 1.2 kg of plastic.
+14 prints, about 79 hours and 1.2 kg of plastic.
 
 **`Acela_one_plate_per_car.3mf`**
 
 | Plate | Times to print for the train | Time, each | Plastic, each |
 |---|---|---|---|
-| 1, power car | **2** | 8.6 h | 139 g |
-| 2, Business class | **3** | 9.9 h | 157 g |
-| 3, End Business class | **1** | 10.1 h | 159 g |
-| 4, First class | **1** | 9.8 h | 157 g |
-| 5, Cafe car | **1** | 9.1 h | 151 g |
+| 1, power car | **2** | 8.8 h | 140 g |
+| 2, Business class | **3** | 10.0 h | 157 g |
+| 3, End Business class | **1** | 10.2 h | 160 g |
+| 4, First class | **1** | 10.0 h | 158 g |
+| 5, Cafe car | **1** | 9.2 h | 152 g |
 
-8 prints, about 76 hours and 1.2 kg. Times and weights are Bambu Studio's estimates.
+8 prints, about 77 hours and 1.2 kg. Times and weights are Bambu Studio's estimates.
 
 ![First layer of the whole Business class car on one plate, from the sliced file](docs/plate.png)
 
@@ -120,12 +120,12 @@ A coach is 301 mm long, too long for the shell and a chassis in one piece to lie
 2. Check the plate type. It is set to **Smooth PEI Plate / High Temp Plate** with the bed at 65 °C, for a Garolite (G10) plate; let it warm up for 10 minutes. For another plate, choose it from the list, and for smooth PEI itself put the bed back to 55 °C.
 3. Slice, look at the preview, and print.
 
-- **These plates slice without warnings but have not been printed yet.** One failed part can spoil a whole plate, so print `plates/Fit_test.3mf`, a truck, and a set of wheels by themselves first.
+- **These plates slice without warnings but have not been printed yet.** One failed part can spoil a whole plate, so print a truck by itself first.
 - **Colors:** where a whole car is on one plate, everything has one color. In `Acela_plates.3mf`, print the bodies in silver and the chassis plate in dark gray.
-- Set in it, for the 0.4 mm nozzle: "0.12mm Fine" and Arachne walls for everything, 3 walls for the shells, 100% infill for the couplers; outer brims for the chassis, interiors, axles, nose, and pantographs, outer and inner for the shells.
+- Set in it, for the 0.4 mm nozzle: "0.12mm Fine" and Arachne walls for everything, 3 walls for the shells, 100% infill for the couplers, and for wheels that are glued; outer brims for the chassis, interiors, axles, nose, and pantographs, outer and inner for the shells.
 - **Supports: a single line down the middle of the shell's ceiling,** 6 mm wide, and a little under its four screw blocks. The type is "tree (manual)," which supports only what is marked. Do not change it to "tree (auto)."
   Scrape the screw blocks flat afterwards, because the chassis seats there.
-- To print a part by itself, delete everything else from its plate. Print every part the way its STL lies.
+- To print a part by itself, delete everything else from its plate. For the other kinds of wheels, see "Wheels," delete the wheels and axles from the plate and add the STLs instead. Print every part the way its STL lies.
 - If the axles fall out of the trucks, raise `clip_grip` in `shared.scad` by 0.04 at a time; if they are hard to push in, lower it.
 - `python3 plates/make_plates.py` rebuilds both projects and the two test plates from the STLs. It needs NumPy, and stops if parts come too close to each other or to the edge.
 
@@ -152,23 +152,16 @@ These are from the software check, with the cars just not touching; allow a litt
 
 **Both kinds are 6 mm tall** and lie with a wide flat face against the pad under the car. The screw heads sink into them from below.
 - **The detachable ones** hold with two T-shaped tabs, side by side, in slots of the same shape, and **click together:** at the end of each slot is a thin spring with a ridge, which drops into a groove in the tip of the tab. One car can ride 0.5 mm higher than the other, lean 7 degrees, or pitch 7 degrees.
-- **To take them apart,** hold one car down and lift the other. It is meant to be easy for a child: about 3 N, the weight of 300 g. To couple, press down until it clicks.
+- **To take them apart,** hold one car down and lift the other. It is made to be easy for a child: about 3 N, the weight of 300 g, by calculation. To couple, press down until it clicks.
 - **Print them solid.** In the projects they are set to 100% infill. If you print an STL by itself, set that too, with the rectilinear pattern.
 - **Put the sunk side down,** with the numbers and the wide holes for the screw heads facing the track. Two halves only fit when both are this way around.
-- **Find your fit first:** `plates/Fit_test.3mf`, 56 minutes and 10 g, has three pairs of couplers that differ only in their springs, and a short piece of the chassis joint. The dots on the couplers tell which is which. They mean something else than on the `Fit_test.3mf` of December 31, 2026, where they stood for clearances. Put the number of the best one into `leaf_t` in `shared.scad`:
-
-  | Dots | Spring, `leaf_t` | To pull apart, about |
-  |---|---|---|
-  | 1, firmest | 0.7 mm | 5 N |
-  | **2**, now in the files | 0.6 mm | 3 N |
-  | 3, softest | 0.5 mm | 2 N |
-
+- **The fit was chosen in test prints,** with springs of three thicknesses: 0.6 mm was perfect and is in the files. 0.7 mm was a little snug, 0.5 mm a tiny bit loose: good for smaller children, but it may loosen with time. To change it, set `leaf_t` in `shared.scad`. `stl/coupler_fits.stl` has all three, with one dot for the firmest.
 - `plates/Joint_test.3mf` has one pair at the present fit, a bar, and two pieces of chassis with pads to screw them to.
 - If the tabs themselves are tight in the slots, even without the click, raise `coup_fit` by 0.03. Export the `coupler_hook` files again after any change.
 
 ## Putting it together
 **Coaches.** The front is the restroom end, with the extra narrow windows on one side.
-1. **Wheels.** Trim the brim off the axles, hold one against the back of a wheel and drive an M2 x 6 screw through the wheel into it, then do the other end. The length of the axle sets the gauge, 14.4 mm between the backs of the wheels. Check that they run true.
+1. **Wheels.** Trim the brim off the axles. Put a drop of glue in the recess in the back of a wheel and push the axle in until it stops, then do the other end. The bottoms of the recesses set the gauge, 14.4 mm between the backs of the wheels. Check that they run true before the glue sets.
 2. **Trucks.** Press each wheelset into the truck from below: the axle snaps into the clips inside and turns there. The outside frames are only for show.
 3. **Two-piece chassis only:** see below. Join the halves first.
 4. Glue the two halves of the interior onto the chassis. Keep glue out of the screw holes.
@@ -180,10 +173,10 @@ These are from the software check, with the cars just not touching; allow a litt
 
 **The two-piece chassis.** The fingers carry the load; the plate only keeps them from sliding apart again. No screws are needed.
 
-**Try the joint first.** The quickest way is the short piece on `plates/Fit_test.3mf`. It should go together by hand, without a mallet. `plates/Joint_test.3mf` has the ends of the two halves and the plate, cut from the real parts (`stl/joint_test.stl`), and next to them the couplers (`stl/coupler_test.stl`). 54 minutes, 13 g.
+**Try the joint first.** The fit in the files, 0.05 mm between the faces, was perfect in our print. `plates/Fit_test.3mf` has a short piece of it. `plates/Joint_test.3mf` has the ends of the two halves and the plate, cut from the real parts (`stl/joint_test.stl`), and next to them the couplers (`stl/coupler_test.stl`). 54 minutes, 13 g.
 
 1. Cut the brim out from between the fingers, and scrape their bottom edges, which were on the bed.
-2. Try it dry. Lay one half upside down on a flat surface and press the other down into it from above. If it is too tight, scrape the fingers, or raise `jt_c` in `acela.scad` by 0.01 and export the halves again.
+2. Try it dry. Lay one half upside down on a flat surface and press the other down into it from above. If it is too tight, scrape the fingers, or raise `jt_c` in `acela.scad` by 0.005 and export the halves again.
 3. Put glue on the fingers, press the halves together on the flat surface, and glue `splice` into its recess, countersinks up. Leave it lying flat until the glue is hard.
 4. To be able to take it apart, leave out the glue and use two M2 x 6 screws through the plate. That is weaker than glue: RESEARCH.md has the figures.
 
@@ -209,13 +202,24 @@ These are from the software check, with the cars just not touching; allow a litt
 `docs/chassis_labels.pdf` names the parts of both chassis, both trucks, and the power car's roof, and shows how certain each name is. `python3 docs/chassis_labels.py` redraws it from the STLs.
 
 ## Wheels
-![Coach truck, power car truck, and a wheelset that screws together, taken apart](docs/truck.jpg)
+![Coach truck, power car truck, and a wheelset to glue, taken apart](docs/truck.jpg)
 
 The coaches have **36-inch wheels** (10.5 mm), the power cars **40-inch** (11.66 mm). There are three ways to do it:
-1. **All printed:** `truck` + `wheels_hollow` (screws) or `wheels` (glue). For the power car `truck_power` + `wheels_power_hollow` or `wheels_power`.
+1. **All printed,** as on the plates: `truck` + `wheels`, glued. For the power car `truck_power` + `wheels_power`. Or, to take them apart again, `wheels_hollow` and `wheels_power_hollow` with 8 more screws for each car; those have not been printed for this project.
 2. **Bought wheels, for running:** `truck_metal` + metal HO 36-inch wheelsets, or `truck_power_metal` + 40-inch ones, RP-25 code 110, with a 3/32 in (2.38 mm) shaft between the wheels. Measure it first: few makers publish it.
    For another shaft: `openscad -o truck_metal.stl -D 'part="truck_metal"' -D 'metal_d=2.2' acela.scad`.
 3. **Bought wheels in the regular trucks:** `wheels_metal` sleeves on the shafts, two for 3/32 in and two for 2.0 mm.
+
+**Gluing them up.** Print `wheels` and their axles solid, with 100% infill, as in the projects. Trim the brim off the axle well: what is left of it makes that end a hair wider. Put a drop of glue in the recess in the back of a wheel, push the axle in until it stops, and do the other wheel. The bottoms of the recesses set the gauge, 14.4 mm between the backs of the wheels. See that they run true before the glue sets. Wheels and axles of other versions, or of the M3 and Amfleet, do not go together with these: the recess is deeper here and the axle longer.
+
+**The fit was chosen in test prints:** the recess is 0.02 mm wider than the axle, which also takes axles that came out a hair wide. 0.12 and 0.18 mm were too loose to use. For another printer, `plates/Fit_test.3mf`, 37 minutes and 6 g, has four fits, with dots on the backs of the wheels. Try them without glue and put the best one into `axle_fit` in `shared.scad`:
+
+| Dots | Recess wider than the axle, `axle_fit` |
+|---|---|
+| 1, tightest | -0.06 mm, so narrower |
+| 2 | -0.02 mm |
+| **3,** in the files | 0.02 mm |
+| 4, loosest | 0.06 mm |
 
 No bought wheelset has been tried. Trucks turn 12 degrees each way without touching anything.
 
