@@ -55,8 +55,8 @@ First generation, built by Bombardier and Alstom, 20 trainsets, in service from 
 | Roof of the power car | side view and P6; the width of the open part by eye | D, P |
 | Ribbed panel | position D; 0.95 mm apart on the model, far coarser than the real one | S |
 | Windows and doors of each coach, each side | side views in the data sheet; far sides from the floor plans, as the drawings show one side of each | D |
-| Interiors of the coaches | floor plans; furniture after P20 to P27 | D, P |
-| Cab and machinery room | **no drawing found.** Cab after what photos show through the windshield, cabinets made up | G |
+| Interiors of the coaches | floor plan [14], see "Interiors"; furniture after P20 to P27 | D, P |
+| Cab and machinery room | places from the same plan; heights are guesses, and the desk is after what photos show through the windshield | D, G |
 | Coach truck | photo in the data sheet | P |
 | Power car truck | photos from the side, partly in shadow | P, G |
 | Underfloor boxes | dark shapes below the skirts in the drawings. Their use is not known, see `docs/chassis_labels.pdf` | G |
@@ -64,6 +64,28 @@ First generation, built by Bombardier and Alstom, 20 trainsets, in service from 
 | Pantographs | side view of the lowered one, P6; heavier than scale. Which one is raised in the pictures is a free choice | D, S |
 
 The nose of the real car opens over a coupler. Here only its joint is engraved.
+
+## Interiors
+Measured in the plan "Acela Express Interior Layout" [14], which shows all eight cars.
+
+- **Scale:** it is only 900 pixels wide, 2.7" to a pixel. The seven piers between the wide windows, whose places are known from the data sheet, set the scale of each car; they fit within 0.2 to 0.6". The Business cars, drawn separately, agree with each other within about an inch.
+- **Which way a seat faces** is from the thick side of its outline, the back.
+- **The seats add up to the published numbers:** 65, 65, and 44, each with the single seat at the wheelchair space.
+- **The data sheet [1] has another plan, and the two do not agree:**
+
+| | Plan [14], used here | Data sheet, used before |
+|---|---|---|
+| Business class | no tables; a few rows face each other | the same tables as End Business |
+| First class, restrooms | two | one, and an attendant's place |
+| First class, tables | four for four, one for two, and the wheelchair space | more small ones for two |
+| Partition with a door between restrooms and seats | none drawn | drawn |
+| Power car | each machine drawn | one gray block |
+| Cafe car's restroom end | toward End Business | toward First class |
+
+- Both have the machinery in the middle, with a passage on each side. Before this, the model had cabinets along the walls.
+- **Which plan shows the trains as they ran in the early 2000s is not known.** P22 shows a table in an Acela in 2009, without saying which car.
+- **Changed to fit the model:** the tray is 100" wide inside, the car about 114", so seats and tables are a little narrower. The closets by the far end of First and End Business reach up to 3" further into the aisle, to leave enough plastic beside the screw blocks. Left out: two small round things at the rear wall of the power car, where its screws are, and the ledge under the cafe's windows, which would be outside the tray.
+- **The galley:** the plan does not show heights. Photos show a counter for serving at its open end, and a wall behind it. So the first 8 feet are 42" high, and the curved wall after them goes up to the ceiling.
 
 ## The nose
 The first version was drawn as 70 smooth cross-sections traced from the side view and the plan in the data sheet. It had the right outline and the wrong shape: rounded all over, like a bullet. Neither drawing shows
@@ -322,6 +344,7 @@ Everything that was used, looked at, or tried. "Not opened" means that the link 
 11. Amtrak Amfleet in HO, https://github.com/jsoltren/amfleet. Layout of this repository, tools, plates, pictures, and the decals' drawing functions; the Amfleet in the family photo
 12. LIRR and Metro-North M3 in HO, https://github.com/jsoltren/lirr_mnr_m3. Printing method, ceiling, wheels, axle clips, screws, `check_gcode.py`
 13. NYC Subway R46 in HO, https://github.com/jsoltren/nyc_subway_r46. Wheelsets that screw together
+14. "Acela Express Interior Layout," floor plan of all eight cars in color, a picture of 900 x 412 pixels. Where it was published is not known, so it is not copied here
 
 **Software:** OpenSCAD 2021.01, Blender 5.3.1, PrusaSlicer, Bambu Studio 2.9.2, Python with NumPy, SciPy, Pillow, and pycairo.
 

@@ -293,15 +293,10 @@ module splice() difference() {
 
 // ================= Interior =================
 // One drop-in tray, printed flat on its floor without supports, in two halves. Heights h are inches above the floor.
-// All after the floor plans in the data sheet; furniture from photos of the insides.
+// Places are measured in the plan "Acela Express Interior Layout", to about an inch; furniture from photos of the insides. See RESEARCH.md, "Interiors".
 yw     = 14.5;                       // half width of the tray, mm: clears the shell's ledges
 i_fl   = .6;                         // floor, mm
 part_t = .85;                        // partitions, mm: two lines of a 0.4 nozzle
-aisle  = 7;                          // edge of the restrooms, from the center line, k = -1: they reach far into the car
-x_vest = 69;                         // vestibule partition
-x_sal  = 160;                        // partition with the sliding door to the seats
-x_far  = [964, 1008];                // partition at the far end, with doors and without
-x_fr   = one ? x_far[1] : x_far[0];
 module at_floor(x=0) translate([s(x),0,zf]) children();
 // Seat in section: depth out from the back, height
 function seat_p(h, r=0) = [[0,0],[0,h-r],[4.4-r,h-r],[5.8-r,h-7],[5.0-r,h-9],[7-r,18-r],[23,18.5-r],[25.5-r,17],[25.5-r,13],[20-r,7],[20-r,0]] * s(1);
@@ -314,8 +309,8 @@ module bench(x, d, k, n=2, sw=19.4) at_floor(x) scale([d,k,1]) translate([0,yw,0
   translate([0,0,n*s(sw)-.1]) linear_extrude(.6) polygon([[2,0],[2,25],[19,25],[21,23],[18,12],[18,0]]*s(1));      // aisle end with armrest
 }
 // Table between two seats, from the wall out. The leg widens to the top at 45 degrees, to print without supports
-module table(x, k, w=37) at_floor(x) side(k) translate([0,yw,0]) rotate([90,0,0]) linear_extrude(s(w)) scale(s(1))
-  polygon([[-2,0],[2,0],[2,18],[9.5,25.5],[9.5,28.5],[-9.5,28.5],[-9.5,25.5],[-2,18]]);
+module table(x, k, w=37, h=9.5) at_floor(x) side(k) translate([0,yw,0]) rotate([90,0,0]) linear_extrude(s(w)) scale(s(1))     // h: half its length along the car
+  polygon([[-2,0],[2,0],[2,27.5-h],[h,25.5],[h,28.5],[-h,28.5],[-h,25.5],[-2,27.5-h]]);
 // Top of anything that reaches the ceiling: it follows the shell's ceiling, .4 mm below it, and leaves the way up free for the bins
 module under_ceiling() difference() {
   along_mm([x_in+.35,s(Lb)-x_in-.35]) sec(-wall-.35, zf);
@@ -326,16 +321,23 @@ module cross_wall(x, y0, sides=[-1,1]) for (k=sides) at_floor(x) side(k) {
   translate([-part_t/2,s(y0),0]) cube([part_t,yw-s(y0),45]);
   translate([0,s(y0)+.2,0]) cylinder(d=1.3, h=45, $fn=32);
 }
-// Restroom on side k: toilet against the outer wall, washbasin in the corner, door to the aisle. Its wall bows into the aisle: y0 and y1 at its ends
-module restroom(k, x, y0, y1) at_floor() side(k) {
-  for (i=[0,1]) let(y=i==0?y0:y1) translate([s(x[i])-part_t/2,s(y)-part_t/2,0]) cube([part_t,yw-s(y)+part_t/2,45]);
-  hull() for (i=[0,1]) translate([s(x[i]),s(i==0?y0:y1),0]) cylinder(d=part_t, h=45, $fn=24);
-  xm = (x[0]+x[1])/2;  ym = (y0+y1)/2;
-  translate([s(xm),s(ym),0]) rotate(atan2(y1-y0,x[1]-x[0])) translate([0,-part_t/2+.1,0]) rotate([90,0,0]) linear_extrude(.4) {      // door
-    difference() { translate([-s(14),0]) square([s(28),s(76)]); translate([-s(14)+.5,-1]) square([s(28)-1,s(76)+.5]); }
-    translate([s(9),s(36)]) circle(d=.7, $fn=16);
+// Two restrooms on side k = -1. Their wall toward the aisle reaches the middle of the car and bends away from it again; p: its points. doors: pairs of points with a door between them
+module bent_wall(p, doors) at_floor() side(-1) {
+  for (i=[0:len(p)-2]) hull() for (q=[p[i],p[i+1]]) translate([s(q[0]),s(q[1]),0]) cylinder(d=part_t, h=45, $fn=24);
+  for (q=[p[0],p[len(p)-1]]) translate([s(q[0])-part_t/2,s(q[1]),0]) cube([part_t,yw-s(q[1]),45]);
+  for (i=doors) let(a=p[i], b=p[i+1], w=min(s(28), s(norm(b-a))-.3)) translate([s(a[0]+b[0])/2,s(a[1]+b[1])/2,0]) rotate(atan2(b[1]-a[1],b[0]-a[0])) translate([0,-part_t/2+.1,0]) rotate([90,0,0]) linear_extrude(.4) {
+    difference() { translate([-w/2,0]) square([w,s(76)]); translate([-w/2+.5,-1]) square([w-1,s(76)+.5]); }
+    translate([w/2-1.2,s(36)]) circle(d=.7, $fn=16);
   }
-  translate([s(x[0]+(x[1]-x[0])*.62),s(38),0]) { cylinder(d1=s(9), d2=s(15), h=s(17)); translate([-s(7.5),0,0]) cube([s(15),yw-s(38),s(17)]); translate([-s(9),s(7),0]) cube([s(18),yw-s(45),s(34)]); }
+}
+module wall_y(x, y0, t=part_t) at_floor() side(-1) translate([s(x)-t/2,s(y0),0]) cube([t,yw-s(y0),45]);
+module toilet(x) at_floor() side(-1) translate([s(x),s(38),0]) { cylinder(d1=s(9), d2=s(15), h=s(17)); translate([-s(7.5),0,0]) cube([s(15),yw-s(38),s(17)]); translate([-s(9),s(7),0]) cube([s(18),yw-s(45),s(34)]); }
+module basin(x, y) at_floor() side(-1) translate([s(x[0]),s(y[0]),0]) cube([s(x[1]-x[0]),s(y[1]-y[0]),s(33)]);
+module restrooms() {
+  bent_wall([[72,3.5],[78,.5],[120,.5],[150,3.5],[163,5.5],[191,11],[217,20.5]], [1,4]);
+  wall_y(155.5, 4.3, s(9));                                                                          // between them, with the pipes
+  toilet(130);  basin([141,152], [15,30]);  basin([203,216], [22,42]);
+  if (type!="end") toilet(178);                                                                      // the plan shows none in the End car
 }
 module closet(k, x, y=27, h=100) at_floor() side(k) difference() {                                  // solid, with the outlines of doors
   translate([s(x[0]),s(y),0]) cube([s(x[1]-x[0]),yw-s(y),s(h)]);
@@ -346,39 +348,43 @@ module rack(k, x, y=20) at_floor() side(k) difference() {                       
   translate([s(x[0]),s(y),0]) cube([s(x[1]-x[0]),yw-s(y),s(58)]);
   for (z=[4,31]) translate([0,0,s(z)]) rotate([90,0,90]) translate([0,0,s(x[0]+2.5)]) linear_extrude(s(x[1]-x[0]-5)) polygon([[0,0],[s(y+13),0],[s(y+13),s(10)],[s(y),s(23)],[0,s(23)]]);
 }
+module closets_by_door() {                                                                          // across from the restrooms; the corner toward the door is cut off
+  closet(1, [75,157], 32);  at_floor() slab([[66,60],[66,54],[69,47],[75.5,32],[75.5,60]], 100);
+}
 module furniture() {
-  cross_wall(x_vest, 15, [1]);
-  cross_wall(x_sal, 14);
-  restroom(-1, [71,156], 10, aisle);
-  closet(1, [72,157], 27);
-  if (type=="cafe") cafe(); else if (type=="first") first(); else business();
-  if (type!="cafe") cross_wall(x_fr, 15);
-}
-// Rows in the middle all face the restrooms; around the tables they face each other. 65 seats with the wheelchair space
-module business() {
-  for (k=[-1,1]) {
-    for (b=[[932,-1],[859,1],[849,-1],[776,1]]) bench(b[0], b[1], k);
-    for (x=[895.5,812.5]) table(x, k);
-    for (i=[0:8]) bench(762-42.4*i, -1, k);
+  for (k=[-1,1]) closet(k, [4,27], 23);                                                              // cabinets beside the end doors
+  if (!one) for (k=[-1,1]) closet(k, [Lb-27,Lb-4], 23);
+  closets_by_door();
+  if (type=="cafe") cafe(); else {
+    closet(1, [157,183], 29);  restrooms();
+    bench(221, 1, -1, 1);  table(260, -1, 23, 12);                                                   // single seat, and the wheelchair space at its table
+    if (type=="first") first(); else if (type=="end") end_car(); else business();
   }
-  bench(350.5, 1, -1);  table(386.7, -1);  bench(332, -1, -1);
-  bench(380.4, -1, 1);  bench(335, -1, 1);  table(298.5, 1);  bench(262, 1, 1);  bench(245, -1, 1);
-  bench(220, 1, -1, 1);  table(254, -1, 19);                                                         // single seat, and a wheelchair space at its table
-  if (type=="business") { restroom(-1, [160,214], aisle, 22);  for (k=[-1,1]) closet(k, [936,x_far[0]-1], 17); }
-  else { closet(1, [162,176], 27);  closet(-1, [203,211], 24);  for (k=[-1,1]) closet(k, [938,x_far[1]-1], 27); }
-  rack(1, type=="business" ? [186,214] : [178,206], 24);
 }
+// The far end of the cars without doors there. They reach 21 in toward the middle, one to three less than in the plan: then two lines of plastic are left beside the screw blocks
+module far_end(x) { cross_wall(x, 13.5);  rack(1, [x+1.5,x+38], 21);  closet(1, [x+38,1008], 21);  closet(-1, [x+1.5,1008], 21);  for (k=[-1,1]) closet(k, [1009,Lb-4], 20); }
+// 65 seats in each Business class car, with the one at the wheelchair space. Most face away from the restrooms. Here a few rows face each other, without tables
+module business() {
+  for (k=[-1,1]) { bench(853, -1, k);  bench(858, 1, k);  bench(936, -1, k);  closet(k, [938,966], 12); }
+  for (x=[220,262]) bench(x, 1, 1);  bench(340, -1, 1);  for (i=[0:10]) bench(351+42.4*i, 1, 1);
+  for (x=[304.5,351]) bench(x, 1, -1);    bench(428, -1, -1); for (i=[2:10]) bench(351+42.4*i, 1, -1);
+}
+// Here with tables, three groups on each side
+module end_car() {
+  for (k=[-1,1]) { group(774, k);  group(858, k);  for (i=[k>0?0:2:9]) bench(350+42.4*i, 1, k); }
+  bench(217, 1, 1);  group(259, 1);  bench(304, 1, -1);  group(350, -1);
+  far_end(939.5);
+}
+// Seats that face each other across a table. x: the back of the first; the other one's is 79 in further
+module group(x, k, n=2, sw=19.4) { bench(x, 1, k, n, sw);  bench(x+79, -1, k, n, sw);  table(x+39.5, k, n*sw-2); }
 // 1 + 2 seating, which changes sides at the middle of the car. 44 seats
 module first() {
-  for (b=[[565,-1],[600,1],[715,-1],[775,-1],[843,-1],[872,1],[993,-1]]) bench((b[0]-30)*.619, b[1], -1, 2, 21);
-  for (b=[[388,1],[1008,1],[1130,-1],[1190,-1],[1257,-1],[1283,1],[1403,-1],[1480,-1]]) bench((b[0]-30)*.619, b[1], -1, 1, 22);
-  for (b=[[440,-1],[460,1],[583,-1],[640,-1],[707,-1],[775,-1],[845,-1],[868,1],[993,-1],[1057,-1]]) bench((b[0]-30)*.619, b[1], 1, 1, 22);
-  for (b=[[1117,-1],[1140,1],[1262,-1],[1283,1],[1403,-1],[1480,-1]]) bench((b[0]-30)*.619, b[1], 1, 2, 21);
-  for (t=[[657.5,-1,40],[932.5,-1,40],[450,-1,21],[1069,-1,21],[1343,-1,21],[521.5,1,21],[930.5,1,21],[1201,1,40],[1343,1,40]]) table((t[0]-30)*.619, t[1], t[2]);
-  closet(1, [162,186], 27);  rack(1, [189,225], 24);
-  closet(-1, [208,216], 24);                                                                         // attendant's shelf
-  for (k=[-1,1]) cross_wall(901.5, 24, [k]);
-  closet(1, [903,x_far[1]-1], 27);  rack(-1, [904,939], 24);  closet(-1, [941,x_far[1]-1], 27);
+  bench(296, 1, -1, 2, 21);  group(340.5, -1, 2, 21);  bench(462, -1, -1, 2, 21);  bench(473, 1, -1, 2, 21);  group(515, -1, 2, 21);
+  bench(599, 1, -1, 1, 22);  for (x=[677,721,764.5,808.5,853,898]) bench(x, -1, -1, 1, 22);
+  bench(211, 1, 1, 1, 22);  group(254.5, 1, 1, 22);  for (x=[347,390,432.5,475,516,559]) bench(x, 1, 1, 1, 22);  bench(637, -1, 1, 1, 22);
+  bench(645, 1, 1, 2, 21);  group(688, 1, 2, 21);  group(776.5, 1, 2, 21);  bench(899, -1, 1, 2, 21);
+  at_floor() for (i=[0:4]) { translate([s(902+i*6),-yw,0]) cube([.45,s(28),i_fl+.3]);  if (i<4) translate([s(902),-yw+s(i*9),0]) cube([s(24)+.45,.45,i_fl+.3]); }     // a grating by the partition
+  far_end(934);
 }
 // ---- Cafe car ----
 // Points of the plan: model X, and Y toward the bar
@@ -388,32 +394,34 @@ module counter(p, h=42) at_floor() {                                            
   n = len(p)-1;
   for (i=[0:n-1]) {
     hull() for (j=[i,i+1]) translate([s(p[j][0]),s(p[j][1]),0]) cylinder(d=1.1, h=s(h), $fn=24);
-    hull() for (j=[i,i+1]) translate([s(p[j][0]),s(p[j][1]),s(h)-2.0]) { cylinder(d1=1.1, d2=s(15), h=1.5, $fn=32); translate([0,0,1.5-e]) cylinder(d=s(15), h=.6, $fn=32); }
+    hull() for (j=[i,i+1]) translate([s(p[j][0]),s(p[j][1]),s(h)-2.0]) { cylinder(d1=1.0, d2=s(15), h=1.5, $fn=32); translate([0,0,1.5-e]) cylinder(d=s(15), h=.6, $fn=32); }
   }
 }
 module cafe() {
-  restroom(-1, [162,258], aisle, 9);                                                                // conductor's office, with a desk and a chair
-  at_floor(214) side(-1) translate([0,s(27),0]) cube([s(22),yw-s(27),s(29)]);
-  bench(183, 1, -1, 1);
-  closet(1, [162,216], 27);
-  counter([[262,-2],[280,3],[303,7]]);  counter([[340,7],[383,9.5],[423,9.5]]);  counter([[460,7],[492,2],[513,-2.4]]);          // seven stools at three curved counters
-  for (q=[[273,-22],[298,-15],[352,-10],[382,-8],[412,-8],[467,-12],[496,-17]]) stool(q[0], q[1]);
-  counter([[528,-16],[531,-30],[522,-49]], 40);
-  for (x=[345,430]) at_floor(x) translate([0,-yw,0]) intersection() { union() { cylinder(d=1.6, h=s(40), $fn=24); translate([0,0,s(33)]) cylinder(d1=1.6, d2=s(20), h=s(9)); } translate([-10,0,0]) cube(20); }       // small shelves at the windows, here on legs
-  // The bar: a serving counter that bends around the end, a long curved wall in front of the galley, and the back counter
+  bent_wall([[72,3.5],[78,.5],[120,.5],[148,4.5],[184,5],[219,5],[265.5,5]], [1,4]);                 // restroom, and the conductor's office
+  wall_y(152.5, 4.7, s(9));  toilet(130);  basin([138,149], [15,30]);
+  basin([159,181], [7,49]);  basin([232,263], [8,20]);  basin([222,263], [22,57]);                   // cabinets and the desk
+  at_floor(211) side(-1) translate([0,s(33),0]) { cylinder(d=s(12), h=s(18), $fn=24); translate([-s(10),-s(8),0]) cube([s(5.5),s(16),s(36)]); }       // its chair
+  for (x=[157,181]) closet(1, [x,x+25], 29);  at_floor() slab([[205,29],[233,29],[226,60],[205,60]], 100);
+  counter([[272.5,-12.2],[312,-3.2]]);  counter([[348.7,1.9],[387,4.9],[424.7,4.3]]);  counter([[461.4,1.9],[510.4,-5]]);        // seven stools at three curved counters
+  for (q=[[279,-27.6],[305,-22.2],[361.6,-14],[388,-12.6],[414.2,-12.6],[470.4,-16.2],[497.5,-20.4]]) stool(q[0], q[1]);
+  at_floor() slab([[510.4,0],[537.5,-2],[534.4,-24.6],[525.4,-57.6],[510.4,-57.6]], 42);
+  for (x=[346.6,430.7]) at_floor(x) translate([0,-yw,0]) intersection() { union() { cylinder(d=1.6, h=s(40), $fn=24); translate([0,0,s(33)]) cylinder(d1=1.6, d2=s(20), h=s(9)); } translate([-10,0,0]) cube(20); }       // small shelves at the windows, here on legs
+  // The galley: a counter for serving at its open end, then a long curved wall up to the ceiling, with the work counters behind it
+  front = curve([[602.5,-12.5],[625.7,-16.5],[665,-19.5],[708,-21],[762.4,-19.2],[816.5,-10.1],[876.7,4.9],[920,15.1]]);
   at_floor() {
-    difference() {
-      slab([[600,60],[598,30],[606,2],[620,-10],[660,-15],[720,-16],[790,-13],[840,-6],[880,6],[904,16],[966,17],[966,24],[900,24],[870,12],[790,-3],[700,-6],[640,-4],[626,8],[622,60]], 42);
-      for (x=[660:40:860]) translate([s(x),-s(20),-1]) cube([.45,s(20),s(38)]);
-    }
-    slab([[640,33],[890,33],[890,62],[640,62]], 36);
-    difference() { slab([[640,42],[890,42],[890,62],[640,62]], 84); for (x=[655:30:880]) translate([s(x),s(41),s(55)]) cube([s(24),s(6),s(22)]); }
-    slab([[892,26],[966,26],[966,62],[892,62]], 110);                                                // lockers
-    for (x=[700,730]) translate([s(x),s(20-26),s(41)]) cube([s(14),s(8),s(8)]);                       // registers
-    slab([[944,-62],[968,-62],[968,-24],[944,-24]], 100);
+    slab([[592.6,60],[594.5,25],[602.5,-12.5],[625.7,-16.5],[665,-19.5],[690,-20.5],[690,-3],[640,-1],[620,4],[612,25],[610,60]], 42);
+    for (i=[0:len(front)-2]) if (front[i][0]>688) hull() for (q=[front[i],front[i+1]]) translate([s(q[0]),s(q[1]),0]) cylinder(d=part_t, h=45, $fn=24);
+    slab([[690,-20.5],[690,-2],[815,-2],[815,-10.3],[762.4,-19.2],[708,-21]], 36);
+    slab([[628,30],[876,30],[876,60],[628,60]], 36);
+    difference() { slab([[628,41],[876,41],[876,60],[628,60]], 84); for (x=[640:30:850]) translate([s(x),s(40),s(55)]) cube([s(24),s(6),s(22)]); }
+    for (q=[[886,42],[886,20],[907,31]]) translate([s(q[0]),s(q[1]),0]) cylinder(d=s(17), h=s(40), $fn=32);           // three round containers
+    slab([[920,15.1],[965.3,15.1],[965.3,60],[920,60]], 110);                                          // lockers
+    for (x=[630,655]) translate([s(x),-s(14),s(41)]) cube([s(14),s(8),s(8)]);                           // registers
+    slab([[943.7,-60],[965.3,-60],[965.3,-15.5],[943.7,-15.5]], 100);
   }
-  at_floor(903) for (i=[-1,1]) translate([i*s(9),-yw+s(8),0]) { translate([-s(8),-s(10),0]) cube([s(1.8)*1,s(26),s(80)]); }       // two telephone booths
-  cross_wall(966, 15);
+  at_floor(902) for (i=[-1,1]) translate([i*s(8),-yw+s(8),0]) translate([-s(1),-s(10),0]) cube([s(2),s(22),s(80)]);       // two telephones, between three panels
+  at_floor(902) translate([-s(1),-yw,0]) cube([s(2),s(20),s(80)]);
 }
 module tray2d(g=0) intersection() { plan(.4); translate([-5,-yw-g]) square([400,2*(yw+g)]); }
 module interior() difference() {
@@ -424,7 +432,7 @@ module interior() difference() {
   both_ends() for (k=[-1,1]) side(k) translate([x_scr-boss[0]/2-.4,boss[1]-.4,zf-1]) cube([boss[0]+.8,10,boss[2]+40]);   // screw blocks
 }
 // Cut square across, in the leg room between two rows; in the cafe between the counters and the bar. Only the floor crosses there
-x_half   = type=="cafe" ? 566 : type=="first" ? 511.5 : 473;
+x_half   = type=="cafe" ? 566 : type=="first" ? 507.5 : 473;
 half_gap = 0;                                                // for a control in the checks
 module half(front) intersection() {
   children();

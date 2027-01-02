@@ -386,23 +386,34 @@ module truck_gear() {
 // One tray, printed flat without supports: the cab, and behind it a machinery room of which little shows. No drawing of the inside was found: the cab follows what photos show through the windshield, the cabinets are made up   [S]
 yw = 14.4;  i_fl = .6;  part_t = .85;
 module at_floor(x=0) translate([s(x),0,zf]) children();
-module cab_seat(y) at_floor(140) translate([0,s(y),0]) {
+module cab_seat(y) at_floor(120) translate([0,s(y),0]) {
   cylinder(d=s(9), h=s(12), $fn=32);
   translate([-s(10),-s(10),0]) hull() { translate([s(6),s(6),s(8)]) cube([s(8),s(8),.1]); translate([0,0,s(15)]) cube([s(20),s(20),s(4)]); }
   translate([s(6),-s(9.5),s(15)]) hull() { cube([s(5),s(19),s(4)]); translate([s(4),0,s(28)]) cube([s(4),s(19),.5]); }
 }
+module box(x, y, h, z=0) at_floor() translate([s(x[0]),s(y[0]),s(z)]) cube([s(x[1]-x[0]),s(y[1]-y[0]),s(h)]);
+// Where things stand is from the plan "Acela Express Interior Layout" [D]; what they are, and how high, it does not say [G]. They stand along the middle, with a passage on each side.
+// +Y is the side with the smaller box of the two beside the seats
 module furniture() {
   at_floor() {
     hull() { translate([s(86),-20,0]) cube([s(14),40,s(33)]);  translate([s(86),-20,0]) cube([s(20),40,s(24)]); }          // desk across the cab, under the windshield
     for (y=[-24,24]) translate([s(92),s(y-13),s(20)]) cube([s(6),s(26),s(17)]);                                        // instruments
   }
-  for (y=[-24,24]) cab_seat(y);
-  at_floor(184) for (k=[-1,1]) side(k) translate([0,s(11),0]) cube([part_t,yw,45]);                                  // rear wall of the cab, with a doorway
-  at_floor(238) for (k=[-1,1]) side(k) translate([0,s(11),0]) cube([part_t,yw,45]);
-  for (k=[-1,1], x=[[244,318],[322,430],[434,520],[524,600],[606,688],[694,772]]) at_floor() side(k) difference() {         // cabinets along both sides
-    translate([s(x[0]),s(12),0]) cube([s(x[1]-x[0]),yw-s(12),s(68)]);
-    for (d=[x[0]+26:26:x[1]-8]) translate([s(d),s(11),s(4)]) cube([.45,s(1)+.35,s(60)]);
+  for (y=[-25,23]) cab_seat(y);
+  box([153,166], [7.5,21], 20);  box([168,177], [-16,16], 76);  box([176,185], [-9,11], 50);         // behind the seats
+  at_floor() for (k=[-1,1]) side(k) hull() for (p=[[166,45],[180,27]]) translate([s(p[0]),s(p[1]),0]) cylinder(d=part_t, h=s(76), $fn=24);        // doors to the cab, open
+  for (x=[199,221.3,243.6]) box([x,x+22.4], [15,29], 72);  for (y=[-31,-8]) box([250,266], [y,y+23.1], 72);         // two rows of cabinets around a middle one
+  box([201,238], [-10,12], 56);  box([240,251], [-21,12], 64);  box([185.5,212], [-30,-9.9], 44);
+  difference() {                                                                                    // the long block, in four sections
+    box([285,524], [-30.5,30.5], 74);
+    for (x=[328,384,466]) { at_floor() translate([s(x)-.25,-20,-1]) cube([.5,20-s(29),40]);  at_floor() translate([s(x)-.25,s(29),-1]) cube([.5,20,40]);  box([x-.9,x+.9], [-40,40], 200, 73); }
+    box([280,328.1], [4.5,40], 200, 50);
   }
+  at_floor() for (q=[[297,12],[314,18]]) translate([s(q[0]),s(q[1]),0]) cylinder(d=s(14), h=s(66), $fn=32);
+  box([534.6,587], [-30.5,30.5], 74);
+  box([619,648], [-10.1,11], 48);  box([611,644], [-17,-10], 30);
+  box([656,714], [8,32], 60);  box([657,714], [-30.5,-14], 52);  at_floor(705) translate([0,-s(2.4),0]) cylinder(d=s(12), h=s(40), $fn=32);
+  box([719,741], [-18,14.5], 56);
 }
 module interior() difference() {
   union() {

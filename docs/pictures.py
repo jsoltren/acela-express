@@ -182,11 +182,11 @@ def render(tmp, draft, cpu, names):
     def inside(car, apart=0, **where):               # apart: gap between the halves
         for name, dx in (("front", -apart/2), ("rear", HALF[car] + apart/2)):
             o, v = load(stl(f"interior_{car}_{name}")); p, n, m = faces(o, v); x = m[:, 0] + (HALF[car]/s(1) if name == "rear" else 0) + (7.2 if name == "front" else 7.2)*0; z = m[:, 2]
-            a, b = {"business": (217, 935), "end": (217, 935), "first": (218, 901), "cafe": (260, 965)}[car]; ix = np.where((x > a) & (x < b), 0, 1)
+            a, b = {"business": (217.5, 937), "end": (217.5, 938.5), "first": (210, 901), "cafe": (267, 966)}[car]; ix = np.where((x > a + 8.5*((car == "first") & (m[:, 1] < 0))) & (x < b), 0, 1)
             if car == "cafe":
                 ix[ix == 0] = 5; ix[(x > 262) & (x < 540) & (np.abs(z - 41.2) < 1.2) & (n[:, 2] > .5)] = 4; st = np.zeros(len(x), bool)
-                for q in ((273, -22), (298, -15), (352, -10), (382, -8), (412, -8), (467, -12), (496, -17)): st |= np.hypot(x-q[0], m[:, 1]-q[1]) < 8
-                ix[st & (z < 31)] = 3; ix[(x > 636) & (m[:, 1] > 30) & (x < 968)] = 6; ix[(x > 590) & (x < 906) & (z > 40) & (n[:, 2] > .9) & (m[:, 1] < 30)] = 4
+                for q in ((279, -27.6), (305, -22.2), (361.6, -14), (388, -12.6), (414.2, -12.6), (470.4, -16.2), (497.5, -20.4)): st |= np.hypot(x-q[0], m[:, 1]-q[1]) < 8
+                ix[st & (z < 31)] = 3; ix[(x > 627) & (m[:, 1] > 15) & (x < 968) & ((x > 877) | (m[:, 1] > 29))] = 6; ix[(x > 590) & (x < 817) & (z > 34) & (z < 52) & (n[:, 2] > .9) & (m[:, 1] < 61)] = 4
             else: ix[(ix == 0) & (z > 17) & (z < 28.9) & (np.abs(n[:, 2]) > .6) & (z > 20)] = 4; ix[(ix == 0) & (z > 28) & (z < 28.8)] = 4
             ix[(z < 2.6) & (n[:, 2] > .9)] = 2
             stand([LEATHER, WALLS, CARPET, SEAT, TABLE, COUNTER, BARS], v + (dx, 0, s(51)), o, ix, **where)

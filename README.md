@@ -84,7 +84,7 @@ Two Bambu Studio projects with everything placed and set up. Use one or the othe
 | | `plates/Acela_plates.3mf` | `plates/Acela_one_plate_per_car.3mf` |
 |---|---|---|
 | Coach chassis | **one piece: stronger, less work. Recommended** | two pieces that interlock |
-| Prints for a coach | body and interior, 6.4 to 7.4 h; chassis, trucks, and wheels, 3.3 h | one, 9.4 to 10.4 h |
+| Prints for a coach | body and interior, 6.6 to 7.5 h; chassis, trucks, and wheels, 3.3 h | one, 9.6 to 10.5 h |
 | Colors | silver bodies and gray chassis without painting | one color for each car |
 
 **The first can also make a car a day:** the body overnight, the chassis plate during the day. The second is for when only the nights are free.
@@ -95,11 +95,11 @@ A coach is 301 mm long, too long for the shell and a chassis in one piece to lie
 
 | Plate | Times to print for the train | Time, each | Plastic, each |
 |---|---|---|---|
-| 1, power car: everything for one | **2** | 9.0 h | 143 g |
-| 2, Business class body and interior | **3** | 7.2 h | 107 g |
-| 3, End Business class body and interior | **1** | 7.4 h | 109 g |
-| 4, First class body and interior | **1** | 7.1 h | 108 g |
-| 5, Cafe car body and interior | **1** | 6.4 h | 102 g |
+| 1, power car: everything for one | **2** | 8.5 h | 132 g |
+| 2, Business class body and interior | **3** | 7.3 h | 108 g |
+| 3, End Business class body and interior | **1** | 7.5 h | 112 g |
+| 4, First class body and interior | **1** | 7.2 h | 109 g |
+| 5, Cafe car body and interior | **1** | 6.6 h | 107 g |
 | 6, coach chassis, trucks, wheels, couplers | **6** | 3.3 h | 54 g |
 
 14 prints, about 80 hours and 1.2 kg of plastic.
@@ -108,13 +108,13 @@ A coach is 301 mm long, too long for the shell and a chassis in one piece to lie
 
 | Plate | Times to print for the train | Time, each | Plastic, each |
 |---|---|---|---|
-| 1, power car | **2** | 9.0 h | 143 g |
-| 2, Business class | **3** | 10.2 h | 159 g |
-| 3, End Business class | **1** | 10.4 h | 162 g |
-| 4, First class | **1** | 10.1 h | 160 g |
-| 5, Cafe car | **1** | 9.4 h | 154 g |
+| 1, power car | **2** | 8.5 h | 132 g |
+| 2, Business class | **3** | 10.3 h | 161 g |
+| 3, End Business class | **1** | 10.5 h | 164 g |
+| 4, First class | **1** | 10.2 h | 161 g |
+| 5, Cafe car | **1** | 9.6 h | 159 g |
 
-8 prints, about 79 hours and 1.2 kg. Times and weights are Bambu Studio's estimates.
+8 prints, about 78 hours and 1.2 kg. Times and weights are Bambu Studio's estimates.
 
 ![First layer of the whole Business class car on one plate, from the sliced file](docs/plate.png)
 
@@ -196,9 +196,10 @@ These are from the software check, with the cars just not touching; allow a litt
 
 ![The cafe car with a wall taken away](docs/cutaway.jpg)
 
-- Seats, tables, restrooms, and closets follow the floor plans in the builders' data sheet, seat for seat: 65 in Business class, 44 in First.
-- The cafe car has its long curved bar, three standing counters with seven stools, small shelves at the windows, two telephone booths, and an office with a desk.
-- **No drawing of the cab or the machinery room was found.** The cab, with a desk and two seats, follows what photos show through the windshield; the cabinets behind it are made up.
+- **Seats, tables, restrooms, and closets follow a floor plan of the whole train,** seat for seat and facing the same way: 65 in Business class and End Business, 44 in First. They are where the plan has them to about an inch, 0.3 mm on the model.
+- **Business class** has rows without tables. **End Business** has six tables between facing seats, **First** has four for four and one for two, and seats in 1 + 2 that change sides at the middle of the car. Each of them has a single seat with a table at the wheelchair space.
+- The cafe car has a counter for serving, the galley behind a long curved wall, three standing counters with seven stools, small shelves at the windows, two telephones, and the conductor's office with a desk.
+- **The power car** has its machinery in the middle with a passage on each side, and two seats in the cab, as in the plan. The plan does not say how high the machines are or what they do, so their heights are guesses.
 
 ## Chassis
 `docs/chassis_labels.pdf` names the parts of both chassis, both trucks, and the power car's roof, and shows how certain each name is. `python3 docs/chassis_labels.py` redraws it from the STLs.
