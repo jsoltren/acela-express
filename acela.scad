@@ -10,7 +10,7 @@
 include <shared.scad>
 
 /* [What to render] */
-part = "assembly_business"; // [assembly_business, assembly_end, assembly_first, assembly_cafe, assembled_business, assembled_end, assembled_first, assembled_cafe, shell_business, shell_end, shell_first, shell_cafe, chassis, interior_business_front, interior_business_rear, interior_end_front, interior_end_rear, interior_first_front, interior_first_rear, interior_cafe_front, interior_cafe_rear, truck, truck_metal, wheels, wheels_hollow, wheels_metal, coupler_bar, coupler_hook, joint_test, coupler_test, joint_fits, coupler_fits, wheel_fits]
+part = "assembly_business"; // [assembly_business, assembly_end, assembly_first, assembly_cafe, assembled_business, assembled_end, assembled_first, assembled_cafe, shell_business, shell_end, shell_first, shell_cafe, chassis, interior_business_front, interior_business_rear, interior_end_front, interior_end_rear, interior_first_front, interior_first_rear, interior_cafe_front, interior_cafe_rear, truck, truck_metal, wheels, wheels_tight, wheels_hollow, wheels_metal, coupler_bar, coupler_hook, joint_test, coupler_test, joint_fits, coupler_fits, wheel_fits]
 gap = 5;                                     // couplers: distance between the bodies of the cars, mm. 5 is true to scale
 plate_angle = -45;                           // the long parts lie diagonally on a 256 mm bed, clear of the front left corner
 
@@ -504,7 +504,7 @@ else if (is("coupler_test"))    { couplers(gap);  translate([0,29,0]) coupler_ba
                                   for (i=[0,1]) translate([16,-4+i*26,zf]) rotate([180,0,0]) intersection() { chassis(); translate([-5,-10,-5]) cube([19,20,60]); } }
 // to find the best fit in one print: couplers with three springs, one dot for the firmest, three for the softest; and short pieces of the chassis joint
 else if (is("coupler_fits"))    for (i=[0:2], j=[0,1]) translate([i*26,j*15,0]) coupler_hook(gap, coup_fit, i+1, coup_leaf[i]);
-else if (is("wheel_fits"))      wheels(wheel_d, fits=wheel_fits, dots=true);                     // wheels to glue, each with another fit: one dot is the tightest, four the loosest
+else if (is("wheel_fits"))      wheels(wheel_d, fits=wheel_fits, dots=[1,2,3,4]);                     // wheels to glue, each with another fit: one dot is the tightest, four the loosest
 else if (is("joint_fits"))      for (i=[0:len(jt_fits)-1], k=[0,1]) translate([i*34+(k?6:-6),0,zf]) rotate([180,0,0]) translate([-s(x_cut),0,0]) difference() {
                                   intersection() { chassis_cut(k==1, jt_fits[i]); translate([s(x_cut)-10,-50,-5]) cube([20,100,60]); }
                                   for (n=[0:i+1]) translate([s(x_cut)+(k?7.5:-7.5),(n-1)*2.5,z_sp+sp[2]-.5]) cylinder(d=1.2, h=1.1, $fn=16); }
@@ -512,6 +512,7 @@ else if (has(part, "interior_") && has(part, "_front")) translate([0,0,-zf]) hal
 else if (has(part, "interior_") && has(part, "_rear"))  translate([-s(x_half),0,-zf]) half(false) the_interior();
 else if (is("truck"))         rotate([180,0,0]) translate([0,0,-z_piv]) truck();             // turned over as well
 else if (is("wheels"))        wheels(wheel_d);
+else if (is("wheels_tight"))  wheels_tight(wheel_d);
 else if (is("wheels_hollow")) wheels_hollow(wheel_d);
 else if (is("truck_metal"))   rotate([180,0,0]) translate([0,0,-z_piv]) truck(metal_d, .23, 0);     // for bought wheelsets, straight on their axles
 else if (is("wheels_metal"))  wheels_metal();                                               // sleeves for bought wheelsets in the regular truck

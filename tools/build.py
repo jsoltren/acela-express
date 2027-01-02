@@ -19,9 +19,9 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 OUT = os.path.join(ROOT, 'stl')
 COACHES = ('business', 'end', 'first', 'cafe')
 PARTS = {f'{p}_{c}{x}': 1 for c in COACHES for p, x in (('shell', ''), ('interior', '_front'), ('interior', '_rear'), ('assembled', ''))}
-PARTS.update(chassis=1, chassis_front=1, chassis_rear=1, splice=1, joint_test=3, coupler_test=5, joint_fits=2, coupler_fits=6, wheel_fits=6, truck=1, truck_metal=1, wheels=6, wheels_hollow=6, wheels_metal=4)             # and how many solids each should be
+PARTS.update(chassis=1, chassis_front=1, chassis_rear=1, splice=1, joint_test=3, coupler_test=5, joint_fits=2, coupler_fits=6, wheel_fits=6, truck=1, truck_metal=1, wheels=6, wheels_tight=4, wheels_hollow=6, wheels_metal=4)             # and how many solids each should be
 PARTS.update({p: 1 for p in ('shell_power', 'nose', 'chassis_power', 'interior_power', 'assembled_power', 'truck_power', 'truck_power_metal', 'pantograph_down')},
-             pantograph_up=3, wheels_power=6, wheels_power_hollow=6)
+             pantograph_up=3, wheels_power=6, wheels_power_tight=4, wheels_power_hollow=6)
 GAPS = (5, 8, 11)                                                # coupler lengths: distance between the cars, mm
 PARTS.update({f'coupler_{k}_{g}': n for g in GAPS for k, n in (('bar', 1), ('hook', 2))})
 BED = 256                                                        # mm

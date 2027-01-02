@@ -34,12 +34,15 @@ CHASSIS = dict(brim_width=4.5, brim_type='outer_only')
 # Where the parts go: degrees counterclockwise from the way the STL lies, and the middle of the outline on the bed. The long parts lie at 45 degrees in
 # the STLs, falling to the right. A chassis may lie on the purge lines at the front: its underside here is the floor, which the interior covers.
 BODY = {'shell': (2, [(128, 136.5)]), 'interior front': (-43, [(181, 187)]), 'interior rear': (-43, [(79, 81)])}
+TIGHT = {'power car': [(122.5, 47.75), (121, 32.75), (107.5, 46.25), (121, 62.75), (136, 41), (135, 56.25), (106, 61.25), (106, 31.25)],          # eight single wheels with two dots, in the gaps
+         'chassis': [(68.75, 129.5), (60.25, 118.5), (77.25, 118.5), (57.75, 138), (82, 133.75), (71, 143.25), (49.25, 127), (68.75, 107.5)],
+         'one car': [(56.5, 26.5), (67.5, 35), (71.75, 21.75), (34.25, 21.75), (19, 35.5), (9.25, 45.5), (13.5, 64.25), (23, 74.5)]}
 PLACES = {
     'power car': {'shell': (45, [(128, 230)]), 'chassis': (45, [(133, 184)]), 'interior': (45, [(133, 142)]), 'nose': (0, [(30, 99.5)]), 'truck': (0, [(76, 104), (124, 104)]),
-                  'wheels': (0, [(166, 104), (202, 104)]), 'axle': (0, [(227, 112), (242, 112), (227, 97), (242, 97)]),
+                  'wheels': (0, [(166, 104), (202, 104)]), 'wheel, two dots': (0, TIGHT['power car']), 'axle': (0, [(227, 112), (242, 112), (227, 97), (242, 97)]),
                   'pantograph down': (0, [(38, 60)]), 'pantograph up': (0, [(78, 57)]), 'coupler bar 8': (0, [(160, 52)]), 'coupler hooks 8': (0, [(200, 52)])},
     **{c: BODY for c in ('business', 'end', 'first', 'cafe')},
-    'chassis': {'chassis': (2, [(128, 128)]), 'truck': (0, [(204, 228), (204, 188)]), 'wheels': (0, [(156, 228), (226, 152)]), 'axle': (0, [(112, 238), (127, 238), (112, 223), (228, 130)]),
+    'chassis': {'chassis': (2, [(128, 128)]), 'truck': (0, [(204, 228), (204, 188)]), 'wheels': (0, [(156, 228), (226, 152)]), 'wheel, two dots': (0, TIGHT['chassis']), 'axle': (0, [(112, 238), (127, 238), (112, 223), (228, 130)]),
                 'coupler bar 5': (0, [(30, 118)]), 'coupler bar 8': (0, [(30, 104)]), 'coupler bar 11': (0, [(32, 90)]), 'coupler hooks 8': (0, [(34, 66)])},
 }
 # The other project: everything for one car on one plate, a night's print. The chassis is in two pieces there. at() gives a place by the distance along
@@ -50,7 +53,7 @@ def one_car(front, rear):
     """front, rear: lengths of the halves of the interior. The longer one lies next to the shell."""
     a, b = ('front', 'rear') if front > rear else ('rear', 'front'); long, short = max(front, rear), min(front, rear)
     return {'shell': (2, [at(0, 0)]), 'chassis rear': (2, [at(-32, 44.8)]), 'chassis front': (2, [at(-6, 87.6)]), f'interior {a}': (-43, [at(114 - long/2, -43.5)]), f'interior {b}': (-43, [at(78.7 - short/2, -83.2)]),
-            'truck': (-43, [at(-6, 125.2), at(12, -119)]), 'wheels': (-43, [at(-68.5, -40), at(-96, -40)]), 'axle': (0, [at(66, 38), at(66, 53), at(81, 38), at(81, 53)]),
+            'truck': (-43, [at(-6, 125.2), at(12, -119)]), 'wheels': (-43, [at(-68.5, -40), at(-96, -40)]), 'wheel, two dots': (0, TIGHT['one car']), 'axle': (0, [at(66, 38), at(66, 53), at(81, 38), at(81, 53)]),
             'coupler bar 8': (-43, [(236, 236.5)]), 'coupler hooks 8': (90, [(179, 31.5)]), 'splice': (47, [at(-22, -116.2)])}
 PLATES = {'power car': 'Power car (print 2)', 'business': 'Business class body (print 3)', 'end': 'End Business class body', 'first': 'First class body', 'cafe': 'Cafe car body',
           'chassis': 'Coach chassis, trucks, wheels (print 6)'}
@@ -122,13 +125,17 @@ def wheels(name):
     glued = 'hollow' not in name
     return [('wheels', join(flat), SOLID if glued else NONE, None), ('axle', tall[0], {**SOLID, **OUTER} if glued else OUTER, None)]
 
+def tight(name):
+    """One wheel of the tighter kind. Every car gets eight of them besides the eight others, for the same axles; what is not used is thrown away."""
+    return [('wheel, two dots', next(pieces(*load(name))), SOLID, None)]
+
 SMALL = dict(brim_width=3, brim_type='outer_only')
 def parts(plate):
     """name, mesh, settings, support enforcer"""
     couplers = lambda *g: [(f'coupler bar {n}', load(f'coupler_bar_{n}'), SOLID, None) for n in g] + [('coupler hooks 8', load('coupler_hook_8'), SOLID, None)]
     if plate == 'power car':
         return [('shell', load('shell_power'), SHELL, enforcer(shell_boxes(True))), ('chassis', load('chassis_power'), CHASSIS, None), ('interior', load('interior_power'), OUTER, None),
-                ('nose', load('nose'), OUTER, None), ('truck', load('truck_power'), NONE, None), *wheels('wheels_power'),
+                ('nose', load('nose'), OUTER, None), ('truck', load('truck_power'), NONE, None), *wheels('wheels_power'), *tight('wheels_power_tight'),
                 ('pantograph down', load('pantograph_down'), SMALL, None), ('pantograph up', load('pantograph_up'), SMALL, None), *couplers(8)]
     if plate == 'joint test':
         ms = list(pieces(*load('coupler_test'))); tall = [np.ptp(v[:, 2]) > 5 for v, f in ms]; assert (sum(tall), len(tall)) == (3, 5)
@@ -137,10 +144,10 @@ def parts(plate):
     if plate == 'fits':
         return [('chassis joint', load('joint_fits'), NONE, None), *wheels('wheel_fits')]
     if plate == 'chassis':
-        return [('chassis', load('chassis'), CHASSIS, None), ('truck', load('truck'), NONE, None), *wheels('wheels'), *couplers(5, 8, 11)]
+        return [('chassis', load('chassis'), CHASSIS, None), ('truck', load('truck'), NONE, None), *wheels('wheels'), *tight('wheels_tight'), *couplers(5, 8, 11)]
     if plate.startswith('whole '):
         c = plate[6:]; return parts(c) + [('chassis front', load('chassis_front'), CHASSIS, None), ('chassis rear', load('chassis_rear'), CHASSIS, None), ('splice', load('splice'), NONE, None),
-                                          ('truck', load('truck'), NONE, None), *wheels('wheels'), *couplers(8)]
+                                          ('truck', load('truck'), NONE, None), *wheels('wheels'), *tight('wheels_tight'), *couplers(8)]
     return [('shell', load(f'shell_{plate}'), SHELL, enforcer(shell_boxes(False))), ('interior front', load(f'interior_{plate}_front'), OUTER, None), ('interior rear', load(f'interior_{plate}_rear'), OUTER, None)]
 
 # --- checks: how far apart the parts are

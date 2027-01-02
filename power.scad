@@ -519,6 +519,7 @@ else if (is("nose"))           rotate([0,90,0]) translate([-s(x_seam),0,-s(60)])
 else if (is("truck_power"))         rotate([180,0,0]) translate([0,0,-z_piv]) truck();
 else if (is("truck_power_metal"))   rotate([180,0,0]) translate([0,0,-z_piv]) truck(metal_d, .23, 0);
 else if (is("wheels_power"))        wheels(wheel_d, true);
+else if (is("wheels_power_tight"))  wheels_tight(wheel_d, true);
 else if (is("wheels_power_hollow")) wheels_hollow(wheel_d);
 else if (is("pantograph_down"))     pantograph_down();
 else if (is("pantograph_up"))       pantograph_up();

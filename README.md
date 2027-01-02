@@ -49,14 +49,16 @@ None of the others is needed to build this one.
 | `chassis` | 1 | floor, skirts, underfloor boxes. **The same for all four types** | 235 x 235 on the bed |
 | or `chassis_front`, `chassis_rear`, `splice` | 1 each | the same chassis in two pieces that interlock, and the plate over the joint | 121 x 121 and 138 x 138 on the bed, 25 x 23 |
 | `truck` | 2 | coach truck in one piece | 42 x 31 |
-| `wheels` | 2 | 4 wheels, 36 in, and 2 axles, to glue | |
+| `wheels` | 2 | 4 wheels, 36 in, three dots, and 2 axles, to glue | |
+| `wheels_tight` | 2 | 4 more wheels for the same axles, two dots: tighter, to try without glue | |
 | **Each power car** | | | |
 | `shell_power` | 1 | body from the cab to the rear, with roof equipment | 181 x 181 on the bed |
 | `nose` | 1 | nose cone with the plow, glued on in front of the cab | 30 x 33 x 23 |
 | `chassis_power` | 1 | floor, skirts, belly | 180 x 180 on the bed |
 | `interior_power` | 1 | cab with desk and seats, machinery room | 174 x 174 on the bed |
 | `truck_power` | 2 | power truck in one piece | 40 x 29 |
-| `wheels_power` | 2 | 4 wheels, 40 in, with brake discs, and 2 axles, to glue | |
+| `wheels_power` | 2 | 4 wheels, 40 in, with brake discs, three dots, and 2 axles, to glue | |
+| `wheels_power_tight` | 2 | 4 more wheels for the same axles, two dots: tighter, to try without glue | |
 | `pantograph_down` | 1 or 2 | lowered pantograph, one piece | 23 x 22 |
 | `pantograph_up` | 0 or 1 | raised pantograph, three pieces that plug together | 45 x 27 |
 | **Couplers, for each joint** | | | |
@@ -82,7 +84,7 @@ Two Bambu Studio projects with everything placed and set up. Use one or the othe
 | | `plates/Acela_plates.3mf` | `plates/Acela_one_plate_per_car.3mf` |
 |---|---|---|
 | Coach chassis | **one piece: stronger, less work. Recommended** | two pieces that interlock |
-| Prints for a coach | body and interior, 6.4 to 7.4 h; chassis, trucks, and wheels, 3.1 h | one, 9.2 to 10.2 h |
+| Prints for a coach | body and interior, 6.4 to 7.4 h; chassis, trucks, and wheels, 3.3 h | one, 9.4 to 10.4 h |
 | Colors | silver bodies and gray chassis without painting | one color for each car |
 
 **The first can also make a car a day:** the body overnight, the chassis plate during the day. The second is for when only the nights are free.
@@ -93,26 +95,26 @@ A coach is 301 mm long, too long for the shell and a chassis in one piece to lie
 
 | Plate | Times to print for the train | Time, each | Plastic, each |
 |---|---|---|---|
-| 1, power car: everything for one | **2** | 8.8 h | 140 g |
+| 1, power car: everything for one | **2** | 9.0 h | 143 g |
 | 2, Business class body and interior | **3** | 7.2 h | 107 g |
 | 3, End Business class body and interior | **1** | 7.4 h | 109 g |
 | 4, First class body and interior | **1** | 7.1 h | 108 g |
 | 5, Cafe car body and interior | **1** | 6.4 h | 102 g |
-| 6, coach chassis, trucks, wheels, couplers | **6** | 3.1 h | 52 g |
+| 6, coach chassis, trucks, wheels, couplers | **6** | 3.3 h | 54 g |
 
-14 prints, about 79 hours and 1.2 kg of plastic.
+14 prints, about 80 hours and 1.2 kg of plastic.
 
 **`Acela_one_plate_per_car.3mf`**
 
 | Plate | Times to print for the train | Time, each | Plastic, each |
 |---|---|---|---|
-| 1, power car | **2** | 8.8 h | 140 g |
-| 2, Business class | **3** | 10.0 h | 157 g |
-| 3, End Business class | **1** | 10.2 h | 160 g |
-| 4, First class | **1** | 10.0 h | 158 g |
-| 5, Cafe car | **1** | 9.2 h | 152 g |
+| 1, power car | **2** | 9.0 h | 143 g |
+| 2, Business class | **3** | 10.2 h | 159 g |
+| 3, End Business class | **1** | 10.4 h | 162 g |
+| 4, First class | **1** | 10.1 h | 160 g |
+| 5, Cafe car | **1** | 9.4 h | 154 g |
 
-8 prints, about 77 hours and 1.2 kg. Times and weights are Bambu Studio's estimates.
+8 prints, about 79 hours and 1.2 kg. Times and weights are Bambu Studio's estimates.
 
 ![First layer of the whole Business class car on one plate, from the sliced file](docs/plate.png)
 
@@ -161,7 +163,7 @@ These are from the software check, with the cars just not touching; allow a litt
 
 ## Putting it together
 **Coaches.** The front is the restroom end, with the extra narrow windows on one side.
-1. **Wheels.** Trim the brim off the axles. Put a drop of glue in the recess in the back of a wheel and push the axle in until it stops, then do the other end. The bottoms of the recesses set the gauge, 14.4 mm between the backs of the wheels. Check that they run true before the glue sets.
+1. **Wheels.** Every car's plate has **two sets, marked with dots on the back: eight wheels with two dots, which are tighter, and eight with three.** There are axles for one set. Trim the brim off the axles and try the wheels with two dots first. Where they go all the way in and sit firmly, no glue is needed. Otherwise take the ones with three dots: put a drop of glue in the recess in the back of a wheel and push the axle in until it stops, then do the other end. The bottoms of the recesses set the gauge, 14.4 mm between the backs of the wheels. Check that they run true before the glue sets. Throw away the wheels that are left.
 2. **Trucks.** Press each wheelset into the truck from below: the axle snaps into the clips inside and turns there. The outside frames are only for show.
 3. **Two-piece chassis only:** see below. Join the halves first.
 4. Glue the two halves of the interior onto the chassis. Keep glue out of the screw holes.
@@ -209,6 +211,8 @@ The coaches have **36-inch wheels** (10.5 mm), the power cars **40-inch** (11.66
 2. **Bought wheels, for running:** `truck_metal` + metal HO 36-inch wheelsets, or `truck_power_metal` + 40-inch ones, RP-25 code 110, with a 3/32 in (2.38 mm) shaft between the wheels. Measure it first: few makers publish it.
    For another shaft: `openscad -o truck_metal.stl -D 'part="truck_metal"' -D 'metal_d=2.2' acela.scad`.
 3. **Bought wheels in the regular trucks:** `wheels_metal` sleeves on the shafts, two for 3/32 in and two for 2.0 mm.
+
+**Two dots or three.** Both kinds fit the same axles. The recess of the wheels with two dots is 0.02 mm narrower than the axle, so some may hold without glue, which saves time. With three dots it is 0.02 mm wider: easy to push on, and to be glued. Wheels are cheap, 0.2 to 0.3 g each, so each plate has a full set of both. Whether the wheels without glue stay in gauge over time has not been tested; check it now and then, 14.4 mm between the backs, and glue any that move.
 
 **Gluing them up.** Print `wheels` and their axles solid, with 100% infill, as in the projects. Trim the brim off the axle well: what is left of it makes that end a hair wider. Put a drop of glue in the recess in the back of a wheel, push the axle in until it stops, and do the other wheel. The bottoms of the recesses set the gauge, 14.4 mm between the backs of the wheels. See that they run true before the glue sets. Wheels and axles of other versions, or of the M3 and Amfleet, do not go together with these: the recess is deeper here and the axle longer.
 

@@ -15,6 +15,7 @@ relief = 0.35;   // height of raised trim
 journal_d   = 3.6;   // what turns in the truck: the printed axle
 clip_grip   = 0.32;  // truck: how much narrower than the axle the mouth of its bearings is. More holds the axle tighter; over .4 the clips may break
 axle_fit    = 0.02;  // how much wider than the axle the recess in the back of a wheel is, where it grips. Settled in print, among -0.06, -0.02, 0.02, and 0.06; 0.12 was too loose. It leaves room for axles that are a hair wider at the end with the brim
+axle_press  = -0.02; // the same for the tighter wheels, with two dots, which may hold without glue. Every car's plate has both kinds
 wheel_hole  = 1.8;   // wheels_hollow: hole through each wheel. The screw cuts into it
 axle_bore   = 2.0;   // wheels_hollow: bore of the axle. It prints narrower, so an M2 self-tapping screw grips
 hub_out     = -0.7;  // wheels_hollow: where the screw head sits, from the face of the wheel: sunk, to clear the side frames of the truck
@@ -136,7 +137,7 @@ socket_d  = 3.1;                                             // depth of the rec
 hub_d     = 5.4;                                             // leaves two lines of plastic around the recess
 lobe      = .1;                                              // the recess grips the axle along three lines, and is this much wider between them: room for glue and air
 // Dished plate, hub, and the end of the axle standing out of it. disc: brake disc on the face, as on the power cars. solid: without the recess, as when glued up
-// fit: see axle_fit. dots: marks on the back, for the test pieces
+// fit: see axle_fit. dots: marks on the back, to tell the fits apart: 1 is the tightest, 2 axle_press, 3 axle_fit, 4 the loosest
 module wheel(wd, disc=false, solid=false, fit=axle_fit, dots=0) difference() {
   union() {
     difference() {
@@ -158,11 +159,12 @@ module axle() difference() {
   union() { cylinder(d1=journal_d-.6, d2=journal_d, h=.3); translate([0,0,.3]) cylinder(d=journal_d, h=l-.6); translate([0,0,l-.3]) cylinder(d1=journal_d, d2=journal_d-.6, h=.3); }
   for (z=[-1,l-.3]) translate([0,0,z]) cylinder(d=1.8, h=1.3);
 }
-// For one truck: 4 wheels and 2 axles
-module wheels(wd, disc=false, fits=[axle_fit,axle_fit,axle_fit,axle_fit], dots=false) {
-  for (i=[0,1], j=[0,1]) translate([i*(wd+3.5), j*(wd+3.5), 0]) wheel(wd, disc, fit=fits[2*i+j], dots=dots ? 2*i+j+1 : 0);
-  for (i=[0,1]) translate([2*wd+7+i*7, wd/2+1.75, 0]) axle();
+// For one truck: 4 wheels and 2 axles; and 4 of the tighter wheels for the same axles
+module wheels(wd, disc=false, fits=[axle_fit,axle_fit,axle_fit,axle_fit], dots=[3,3,3,3], axles=true) {
+  for (i=[0,1], j=[0,1]) translate([i*(wd+3.5), j*(wd+3.5), 0]) wheel(wd, disc, fit=fits[2*i+j], dots=dots[2*i+j]);
+  if (axles) for (i=[0,1]) translate([2*wd+7+i*7, wd/2+1.75, 0]) axle();
 }
+module wheels_tight(wd, disc=false) wheels(wd, disc, [axle_press,axle_press,axle_press,axle_press], [2,2,2,2], false);
 // The same for one truck, to screw together: 4 wheels and 2 hollow axles. The axle butts against the backs of the wheels, which sets the gauge,
 // and an M2 x 6 pan head self-tapping screw goes in through each wheel
 module hollow_wheel(wd) difference() {

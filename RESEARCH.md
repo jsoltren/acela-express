@@ -171,7 +171,7 @@ What can be reused, and how sure it is. **Printed** means tried by hand on an X1
 |---|---|---|---|
 | Detachable couplers | 0.16 mm on each side of the tab; spring 0.6 mm thick | `shared.scad`: `coup_fit` .16, `leaf_t` .6, `leaf_gap` .75, `leaf_y` 2.6, `catch_g` [.2, .75], `catch_r` .25, `catch_s` 1.8, `catch_p` .05, `hook_rim` [.2, .45, 1.8] | `coupler_hook` and all that it calls |
 | Two-piece chassis | 0.05 mm between the faces | `acela.scad`: `jt_c` .025 for each half, `jt_b` .12 in the lowest 0.4 mm | `cut_2d`, `cut_side`, `chassis_cut`, `splice` |
-| Wheels to glue | recess 0.02 mm wider than the 3.6 mm axle and 3.1 mm deep | `shared.scad`: `axle_fit` .02, `socket_d` 3.1, `hub_h` 3.5, `hub_d` 5.4, `lobe` .1 | `wheel`, `axle`, `wheels` |
+| Wheels | recess 3.1 mm deep. Three dots, to glue: 0.02 mm wider than the 3.6 mm axle. Two dots, to try without glue: 0.02 mm narrower. Every car's plate has a full set of both | `shared.scad`: `axle_fit` .02, `axle_press` -.02, `socket_d` 3.1, `hub_h` 3.5, `hub_d` 5.4, `lobe` .1 | `wheel`, `axle`, `wheels`, `wheels_tight` |
 
 - Couplers, wheels, and axles are printed solid. The chassis is not.
 - **The deeper recess needs room:** the hub stands 3.5 mm from the back of the wheel. Check that the outside frame of the other model's truck is at least 4.5 mm from there. Wheels and axles of the old and the new depth do not go together.
@@ -198,7 +198,8 @@ What can be reused, and how sure it is. **Printed** means tried by hand on an X1
 | 0.18 mm, three lines, 2.1 mm deep | far too loose | printed |
 | 0.12 mm, the same | too loose to use | printed |
 | **0.02 mm,** three lines, 3.1 mm deep | **chosen:** it also takes axles that vary a little | printed |
-| 0.06, -0.02, and -0.06 mm, the same | on the same plate, not chosen | printed |
+| -0.02 mm, the same | **second set for every car:** may hold without glue; not known for how long | printed |
+| 0.06 and -0.06 mm, the same | on the same plate, not chosen | printed |
 
 - **Axles vary,** above all at the end that had the brim: what is left of it can make that end a hair wider. So leave a little room, and trim the brim well.
 
