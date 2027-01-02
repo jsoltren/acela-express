@@ -19,7 +19,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 OUT = os.path.join(ROOT, 'stl')
 COACHES = ('business', 'end', 'first', 'cafe')
 PARTS = {f'{p}_{c}{x}': 1 for c in COACHES for p, x in (('shell', ''), ('interior', '_front'), ('interior', '_rear'), ('assembled', ''))}
-PARTS.update(chassis=1, chassis_front=1, chassis_rear=1, splice=1, joint_test=3, coupler_test=5, joint_fits=6, coupler_fits=6, truck=1, truck_metal=1, wheels=6, wheels_hollow=6, wheels_metal=4)             # and how many solids each should be
+PARTS.update(chassis=1, chassis_front=1, chassis_rear=1, splice=1, joint_test=3, coupler_test=5, joint_fits=2, coupler_fits=6, truck=1, truck_metal=1, wheels=6, wheels_hollow=6, wheels_metal=4)             # and how many solids each should be
 PARTS.update({p: 1 for p in ('shell_power', 'nose', 'chassis_power', 'interior_power', 'assembled_power', 'truck_power', 'truck_power_metal', 'pantograph_down')},
              pantograph_up=3, wheels_power=6, wheels_power_hollow=6)
 GAPS = (5, 8, 11)                                                # coupler lengths: distance between the cars, mm
@@ -92,16 +92,16 @@ SWING = {'turns': [-15, -8, 0, 8, 15], 'swing': [-12, 12]}
 CHECKS += [(c, SWING, True) for c in ('check_coupler', 'check_power_coupler')]
 # The detachable coupler when one car rides higher, leans, pitches, turns, or several at once; what it must let pass, and at the end, what it must not
 LOOSE = {'gap': 5, 'ridge': False}                               # without the ridge of the catch, which gives way
-CHECKS += [('check_hook', {**LOOSE, 'move': m, 'tilt': t}, True) for m, t in (([0, 0, 2], [0, 0, 0]), ([0, 0, 5], [0, 0, 0]), ([.06, 0, 0], [0, 0, 0]), ([0, .06, 0], [0, 0, 0]), ([0, 0, 0], [3, 0, 0]),
-           ([0, 0, 0], [0, 4, 0]), ([0, 0, 0], [0, 0, .5]), ([0, 0, .4], [1.5, 1.5, 0]))]
-CHECKS += [('check_hook', {'gap': 5, 'catch_p': -.09, 'move': [0, 0, z]}, abs(z) < .5) for z in (-.8, -.4, 0, .4, .8)]                # the catch, its spring pressed back to where it just touches: free at first, then it holds
+CHECKS += [('check_hook', {**LOOSE, 'move': m, 'tilt': t}, True) for m, t in (([0, 0, 2], [0, 0, 0]), ([0, 0, 5], [0, 0, 0]), ([.13, 0, 0], [0, 0, 0]), ([0, .13, 0], [0, 0, 0]), ([0, 0, 0], [7, 0, 0]),
+           ([0, 0, 0], [0, 7, 0]), ([0, 0, 0], [0, 0, 1.5]), ([0, 0, .4], [3, 3, 0]))]
+CHECKS += [('check_hook', {'gap': 5, 'catch_p': -.17, 'move': [0, 0, z]}, abs(z) < .5) for z in (-.8, -.4, 0, .4, .8)]                # the catch, its spring pressed back to where it just touches: free at first, then it holds
 CHECKS += [ ('check_splice', {}, True), ('check_cut', {}, True), *[('check_joint', {'lift': z}, True) for z in (0, 4, 9)]]
 CHECKS += [('check_chassis_business', {'clr': -.1, 'fresh': 'chassis'}, False), ('check_interior_first', {'yw': 15.2, 'fresh': 'interior'}, False), ('check_swing_business', {'swing': [12], 'op': [55, 56], 'fresh': 'chassis'}, False),
            ('check_halves_cafe', {'half_gap': .2}, False), ('check_axles', {'gear': 'hollow', 'hub_out': 2}, False),
-           ('check_glue', {'push': .1}, False), ('check_screws_end', {'head_d': 7}, False), ('check_hook', {**LOOSE, 'coup_fit': -.05}, False), *[('check_hook', {**LOOSE, 'move': m, 'tilt': t}, False) for m, t in (([.12, 0, 0], [0, 0, 0]), ([0, .12, 0], [0, 0, 0]), ([0, 0, 0], [5, 0, 0]), ([0, 0, 0], [0, 6, 0]), ([0, 0, 0], [0, 0, 1.5]))],
+           ('check_glue', {'push': .1}, False), ('check_screws_end', {'head_d': 7}, False), ('check_hook', {**LOOSE, 'coup_fit': -.05}, False), *[('check_hook', {**LOOSE, 'move': m, 'tilt': t}, False) for m, t in (([.2, 0, 0], [0, 0, 0]), ([0, .2, 0], [0, 0, 0]), ([0, 0, 0], [10, 0, 0]), ([0, 0, 0], [0, 10, 0]), ([0, 0, 0], [0, 0, 2.5]))],
            ('check_coupled', {'gap': 5, 'pose': pose(24 * 25.4, 'business', 5)[0]}, False), ('check_coupler', {'turns': [90]}, False),
            ('check_power_chassis', {'clr': -.1, 'fresh': 'chassis'}, False), ('check_power_nose', {'push': .3}, False), ('check_power_swing', {'swing': [12], 'op_r': [-42, 42], 'fresh': 'chassis'}, False),
-           ('check_power_pan', {'push': -.3}, False), ('check_splice', {'sp_up': .3}, False), ('check_joint', {'pull': .1}, False), ('check_joint', {'pull': -.1}, False), ('check_power_screws', {'head_d': 7}, False)]
+           ('check_power_pan', {'push': -.3}, False), ('check_splice', {'sp_up': .3}, False), ('check_joint', {'pull': .12}, False), ('check_joint', {'pull': -.12}, False), ('check_power_screws', {'head_d': 7}, False)]
 
 # Slow to work out: done once, and reused by whatever needs them
 BIG = {**{f'{p}_{c}': f'save_{p}_{c}' for c in COACHES + ('power',) for p in ('shell', 'interior')}, 'chassis_coach': 'save_chassis', 'chassis_power': 'save_chassis_power',

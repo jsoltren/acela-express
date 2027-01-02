@@ -1,6 +1,6 @@
 # Acela Express research notes
 
-Findings behind `acela.scad`, `power.scad`, and `shared.scad`, 2026-12-31. Heights are above top of rail; lengths on the coaches are from the restroom end, on the power car from the tip of the nose.
+Findings behind `acela.scad`, `power.scad`, and `shared.scad`, 2026-12-31, with the test prints up to 2027-01-01. Heights are above top of rail; lengths on the coaches are from the restroom end, on the power car from the tip of the nose.
 Left and right are as you face that end. HO conversion: mm = inches x 25.4 / 87.1. Numbers in [brackets] are in the list of sources at the end.
 
 Confidence: **B** published by the builders [1], **D** measured in the drawings of the same data sheet, **P** by eye or measured from photos, **G** guess, **S** simplified for printing.
@@ -104,7 +104,7 @@ As delivered: bare stainless steel, dark gray skirts, a red stripe along the bot
 - Colors were matched by eye. No paint numbers were found.
 
 ## Couplers
-New in this project. All of them use the pads that the M3 and Amfleet models have for Kadee-type boxes, 11.52 mm above the rail, with an M2 x 6 screw 7 mm from the end of the body.
+New in this project. They use pads like those that the M3 and Amfleet models have for Kadee-type boxes, 11.52 mm above the rail, here with an M2 x 6 screw 7 mm from the end of the body.
 
 - **`coupler_bar`** is one piece with two eyes. Like the draw bars of the real train, it stays on.
 - **`coupler_hook`** is the same in two equal halves, each with a tab and a slot. They come apart by lifting one car. As both halves are alike, any car goes with any other, either way around.
@@ -119,41 +119,95 @@ New in this project. All of them use the pads that the M3 and Amfleet models hav
 
 - Those are the tightest radii that were tested free of contact, with no play in the trucks and no superelevation. Allow a little more.
 - Trucks swing 12 degrees each way, enough for a 20" radius.
-**The first print, of `Joint_test.3mf`, showed both fits too loose,** and the couplers fell apart. The chassis joint had 0.12 mm between its faces, the couplers 0.2 mm, and the couplers were felt to be about twice as loose: so on that printer parts come out close to their drawn size, and the clearances were simply too large. Now:
 
-| | First print | Now |
-|---|---|---|
-| Chassis joint, between two faces | 0.12 mm | 0.04 mm |
-| Couplers, between tab and slot | 0.2 mm | 0.08 mm |
-| Couplers, what keeps them from sliding apart up or down | nothing | a catch, about 10 N |
+**Two prints so far,** both on the X1C. Clearances are between two faces:
 
-- **A closer fit alone would not hold the couplers,** because both halves are open above and below. The catch is a leaf 0.8 mm thick and 5 mm long at the end of each slot, cut free on three sides, with a ridge that drops into a groove in the tab. It also presses the tab's shoulders against the slot, which takes up the play along the train.
-- It gives way both up and down, as it must when both halves are alike. When the cars push, the leaf rests on the solid plastic 0.55 mm behind it. It is not in the path of the pull.
-- The 10 N are worked out for both leaves together, with 0.25 mm of deflection, slopes of 36 degrees, a modulus of 2500 N/mm2, and friction of 0.3; the stress in the leaf is then 31 N/mm2. **Not measured.** With 0.05 mm more or less deflection it is 12 or 8 N.
-- **These new fits are estimates from that one print.** `plates/Fit_test.3mf` has three of each to choose from.
+| | First print, `Joint_test.3mf` | Second print, `Fit_test.3mf` | Now, not printed yet |
+|---|---|---|---|
+| Chassis joint | 0.12 mm: too loose | 0.04 mm: needed a mallet, then very solid. 0 and 0.08 mm were on the plate too; nothing was reported about them | 0.06 mm |
+| Couplers, tab in slot | 0.2 mm, no catch: fell apart | 0.05, 0.08, and 0.12 mm, all with the same catch: even the loosest "still pretty tight." A child of eight has to be able to couple the cars | 0.16 mm with a softer catch |
 
-**The second version,** the one in that print. The first was 2.8 mm tall, with round heads on the tabs, and looked flimsy. It was: the wall outside of each slot was only 0.8 mm thick.
+- **The catch** is a leaf 5 mm long at the end of each slot, cut free on three sides, with a ridge that drops into a groove in the tab. A closer fit alone would not hold the couplers, because both halves are open above and below. It gives way both up and down, as it must when both halves are alike, and presses the tab's shoulders against the slot. It is not in the path of the pull.
+- **Why the second print was too tight:** probably the catch more than the clearance. All three pairs had the same leaf, 0.8 mm thick, and the loosest had as much clearance as the chassis joint that was too loose. With the cars pushed together the leaf also had to go back 0.49 mm and had only 0.55 mm of room.
+- **Now** the leaf is 0.6 mm thick, has 0.75 mm of room, and the slopes of ridge and groove are gentler, 29 degrees instead of 36. Worked out for both leaves together:
 
-| | First | Second |
-|---|---|---|
-| Height | 2.8 mm | 6 mm |
-| Wall outside of the slot | 0.8 mm | 1.9 mm |
-| Pull that breaks that wall, the weakest place | 46 N | 280 N; now 320 N |
-| Pull that breaks the necks of the two tabs | 320 N | 1000 N |
-| Section modulus of the necks against bending up or down | 3.5 mm3 | 23 mm3 |
-| One car can ride higher by | less than 2.8 mm | 5 mm; now 0.5 mm before the catch holds |
-| Play along and across, each way | 0.13 mm | 0.2 mm; now 0.08 mm |
-| One car can lean | 6 degrees | 9 degrees; now 3 |
-| One car can pitch | 7.5 degrees | 10 degrees; now 4 |
-| One half can turn sideways in the other | 2.5 degrees | 2 degrees; now 0.5 |
+| | Stiffness of a leaf | To pull apart | The same, with the cars pushed together |
+|---|---|---|---|
+| Second print, 0.8 mm | 12.9 N/mm | 8 N | 16 N |
+| One dot, 0.7 mm | 9.0 N/mm | 5 N | 10 N |
+| **Two dots, 0.6 mm** | 5.9 N/mm | **3 N** | 7 N |
+| Three dots, 0.5 mm | 3.6 N/mm | 2 N | 4 N |
 
-- The forces are arithmetic, layer by layer because the edges are thinner than the middle, with 40 N/mm2 for PLA along its layers. Good for comparing the two, **not measured.** The angles are the largest of a series of tries in OpenSCAD that stayed free of contact, one motion at a time.
+- That is for 2500 N/mm2, friction of 0.3, and a deflection of 0.25 mm, or 0.49 and 0.57 mm with the cars pushed together. **Not measured,** but good for comparing. Half the weight of a car is about 0.8 N, so even the softest should hold when one end of a car is lifted by its neighbor.
+- A longer leaf would be softer too, but its cut goes deeper into the coupler: at 6 mm instead of 5, the coupler would hold 97 N instead of 162.
+
+**The versions so far.** The first was 2.8 mm tall, with round heads on the tabs, and looked flimsy. It was: the wall outside of each slot was only 0.8 mm thick.
+
+| | First | Second | Now |
+|---|---|---|---|
+| Height | 2.8 mm | 6 mm | 6 mm |
+| Wall outside of the slot | 0.8 mm | 1.9 mm | 1.9 mm |
+| Pull that brings the plastic to 40 N/mm2 | 107 N | 245 N | 162 N |
+| One car can ride higher by | less than 2.8 mm | 5 mm | 0.5 mm, then the catch holds |
+| Play along and across, each way | 0.13 mm | 0.2 mm | 0.16 mm |
+| One car can lean | 6 degrees | 9 degrees | 7 degrees |
+| One car can pitch | 7.5 degrees | 10 degrees | 7 degrees |
+| One half can turn sideways in the other | 2.5 degrees | 2 degrees | 1.5 degrees |
+
+- **The pull** is from a finite element calculation in the plane of the coupler: squares of 0.1 mm, each with the real height of the plastic there, 2500 N/mm2, held at the screw, and pulled half at the tab and half at the slot. 40 N/mm2 is taken for PLA along its layers; small peaks at inside corners, 0.2 mm2 in all, are left out. Good for comparing, **not measured.** Earlier figures here, 46, 280, and 320 N, were for the wall of the slot alone and too simple: they missed that the cut for the catch costs a third of the strength. What is left is still the weight of 16 kg. The angles are the largest of a series of tries in OpenSCAD that stayed free of contact, one motion at a time.
 - **They are printed solid,** 100% infill, which the forces above assume. In the G-code of every coupler there is as much plastic as in the model, times the 0.98 flow of the filament profile.
 - **Height** comes from below the pad, so nothing on the cars changed: the couplers now reach down to 5.5 mm above the rail. The heads of the screws are sunk, which leaves the same 2.8 mm above them, and the same hold in the pad.
 - **Flat where it matters:** the eye has a flat face 8.8 mm wide against the pad instead of 6.4. The shoulders of the T are square to the pull, so they do not spread the slot, and two of them side by side do not turn out of it. On curves the couplers turn on their screws, not in this joint.
-- **Height alone made it stiffer, not freer:** with nearly straight sides it could pitch only 6.5 degrees, less than before. So toward the top and bottom, over 1.8 mm, the slots get wider on each side, 0.5 mm in the second version and 0.35 mm now, and the tabs 0.2 mm thinner, which also leads one half into the other.
+- **Height alone made it stiffer, not freer:** with nearly straight sides it could pitch only 6.5 degrees, less than before. So toward the top and bottom, over 1.8 mm, the slots get wider on each side, 0.5 mm in the second version and 0.45 mm now, and the tabs 0.2 mm thinner, which also leads one half into the other.
 - **The corners at the joint are beveled.** With square corners the joint hit the skirt of the other car on the 30" S-curve, with the 11 mm couplers. `check_coupled` found it.
 - **The slots have no floor.** With two equal halves it is not possible: a floor under the other half's tab would stop that half from sinking, and, as both are alike, its floor would stop this one from being lifted out. They could not be put together at all.
+
+## For other projects
+What can be reused, and how sure it is. **Printed** means tried by hand on an X1C with the 0.4 mm nozzle and the project's settings (0.12 mm layers, Arachne, a PLA profile), once each, not measured. Another printer or filament may differ: print a small ladder of fits first.
+
+**Clearance between two upright faces that slide together,** in the finished model, not per part:
+
+| Gap | Where | Result | |
+|---|---|---|---|
+| 0.04 mm | chassis joint: interlocking fingers, 8.4 mm deep | needs a mallet; then very solid | printed |
+| 0.06 mm | the same | meant to go together by hand | **not printed yet** |
+| 0.12 mm | the same | too loose | printed |
+| 0.12 mm | coupler: a small tab in a slot, with a stiff catch | pretty tight, probably from the catch | printed |
+| 0.16 mm | coupler, with a softer catch | meant for a child's hands | **not printed yet** |
+| 0.2 mm | coupler, no catch | far too loose, falls apart | printed |
+
+- **Parts seem to come out close to their drawn size,** judging by the fits, so a few hundredths of a millimeter matter. Between "mallet" and "too loose" there are only 0.08 mm.
+- **Near the bed it takes more:** the chassis halves stay 0.12 mm each from the cut in the lowest 0.4 mm, for the squashed first layers (`jt_b`). The couplers have a 0.3 mm bevel there.
+- **Axle clips, sleeves, and the other fits** come from the M3, R46, and Amfleet projects, and were not printed here.
+
+**Snap catches**
+- **A close fit does not hold a joint that is open on both sides.** It needs something that gives way and springs back.
+- **Force to pull apart,** for each spring: stiffness x deflection x tan(slope + angle of friction), with the slope measured from the direction of sliding. For a leaf, stiffness = E x width x thickness^3 / (4 x length^3). It goes with the cube of the thickness, so 0.1 mm is a big step. Here this simple formula gives 7 to 23% more than the finite elements, because the root of the leaf gives too.
+- **Leave room behind the spring** for the worst case, with the clearance taken up on the wrong side, and some to spare. Ours had 0.06 mm to spare and was hard to work. `shared.scad` now stops with an error if the room is too small.
+- **The cut that frees the spring weakens the part around it,** here by a third. Make the leaf thinner rather than longer.
+- **Leaves of 0.5 and 0.6 mm are a single line of plastic** with these settings, 0.7 mm is two. How long they last is not known.
+
+**Test prints**
+- **Change one thing at a time.** Our second print had three clearances, but all with the same spring, and the spring was probably what was wrong.
+- Put marks on the pieces, and write down what they stand for.
+- An estimate of strength from one wall alone was twice too high. Look at the whole part, above all where something is cut out.
+
+**Solid parts in Bambu Studio:** for the object, `sparse_infill_density` 100% and `sparse_infill_pattern` `zig-zag` (rectilinear). The G-code still calls it "Sparse infill"; compare the filament used with the volume of the part, and count the arcs (G2, G3) too.
+
+**Slicing from the command line:** start several copies of Bambu Studio a few seconds apart. Two that started together collided over a temporary folder, and one stopped with error -6, "can not be parsed." Use `--debug 2`, or warnings such as "floating regions" stay hidden.
+
+**These couplers on the other models:** the pads are all 11.52 mm above the rail, but that is not enough:
+
+| Model | Screw, from the end | Pad | Look out for |
+|---|---|---|---|
+| Acela | 7 mm, from the body | 10.4 mm wide, stands out below the floor | |
+| Amfleet | 6.1 mm, from the shell | 10.4 mm wide, stands out below the floor | |
+| LIRR M3 | 9 mm, from the buffer beam or the diaphragm | 10.4 mm wide, stands out below the floor | the opening under the buffer beam is 11.1 mm wide, the detachable coupler 13.2 mm |
+| R46 | 9 mm, from the end of the car | 9.5 mm wide, sunk about 0.1 mm into the floor | the coupler would rub on the edges: widen the recess, or add a thin washer |
+
+- The figures for the other models are read from their OpenSCAD files as of 2027-01-01.
+- The length of a bar from screw to screw is 14 mm + `gap` here. For others it is the distance of both screws from their ends, plus the distance between those ends.
+- They hang 6 mm below the pad, down to 5.5 mm above the rail. Check them against the trucks, the skirts, and the curves of the other model; that was done only for the Acela. They were not tried on any other model.
 
 ## Plates
 Two projects, both written by `plates/make_plates.py`:
@@ -164,13 +218,13 @@ Two projects, both written by `plates/make_plates.py`:
 | `Acela_one_plate_per_car.3mf` | everything for one car on one plate, chassis in two pieces | one print a night, one car a day |
 
 The power car's plate is the same in both. All eleven plates were sliced with Bambu Studio 2.9.2 from the command line with `--debug 2`, which shows its slicing
-warnings: there are none. For the power car the program also logs some 20 internal messages, "ZFiller: encounter idx from clip," without saying what they mean; its G-code shows nothing unusual. For the test plate it logs one "Detected missing Voronoi vertex," which it works around by itself. The G-code was measured with `tools/check_gcode.py`. Not checked: opening the projects in the program's window, and a print of them.
+warnings: there are none. For the power car the program also logs some 20 internal messages, "ZFiller: encounter idx from clip," without saying what they mean; its G-code shows nothing unusual. For `Joint_test.3mf` it logs one "Detected missing Voronoi vertex," which it works around by itself. The G-code was measured with `tools/check_gcode.py`. Not checked: opening the projects in the program's window, and a print of them.
 
 - **Why `Acela_plates.3mf` has two plates for a coach:** two long parts can lie side by side at 45 degrees on a 256 mm bed only if they are short enough. The M3's and the Amfleet's bodies are; the Acela's coach is 301 mm long, and with its shell on
   the diagonal only 25 mm are left beside it for a second part of that length. The chassis is 33 mm wide.
 - **So for one plate per car the chassis is cut in two** (`chassis_front`, `chassis_rear`) at a joint between two skirt panels, 476" from the restroom end.
 - **The joint.** The boxes there are made one solid block, 11 mm high, and the halves interlock in it with hammerhead fingers that run from the top of the floor down to the plate, 8.4 mm: two on the front half, one and two cheeks on the rear half. They slide together from above. The
-  shoulders are at 45 degrees. A first try with plain dovetails, 6 degrees, would have come 1 mm apart before they gripped, with the 0.06 mm that each half stayed off the cut then. Now each stays off by 0.02 mm, and they grip after about 0.06 mm. `splice`, 25 x 23 x 2.6 mm and flush, stops them from sliding apart.
+  shoulders are at 45 degrees. A first try with plain dovetails, 6 degrees, would have come 1 mm apart before they gripped, with the 0.06 mm that each half stayed off the cut then. Now each stays off by 0.03 mm, and they grip after about 0.09 mm. `splice`, 25 x 23 x 2.6 mm and flush, stops them from sliding apart.
 - **How strong it is,** as the section modulus against sagging, worked out from the STLs. Higher is stronger:
 
 | Where | mm3 |
@@ -202,8 +256,8 @@ What is left over 10 mm: two to four single lines on each body, 12 mm long, near
 
 ## Checks
 `python3 tools/build.py` exports and checks everything; README.md lists what it checks.
-- **Printed so far:** only `Joint_test.3mf`, see "Couplers."
-- **Not checked:** a real print of anything else, the grip of the axle clips, the new fits and the catch of the couplers, how the pantographs hold on their pegs, bought wheelsets, and running on track.
+- **Printed so far:** only `Joint_test.3mf` and the first `Fit_test.3mf`, see "Couplers."
+- **Not checked:** a real print of anything else, the grip of the axle clips, the present fits, the force of the catch and how long its springs last, how the pantographs hold on their pegs, bought wheelsets, and running on track.
 - Early versions of some shells and interiors had loose slivers or closed voids inside. The checks count the solids of every part, which found them.
 
 ## Open questions, most useful first

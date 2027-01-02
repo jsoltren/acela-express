@@ -266,7 +266,7 @@ x_cut = 476;
 jt    = [4, 43, 13];                                                // hammerheads: half length in mm; half width and underside of the block in inches
 jt_y  = s(jt[1])/2;                                                 // the front half has two tongues here, the rear half one between them and two cheeks outside
 jt_w  = [4.8, 7.8];                                                 // width of a tongue at its neck and at its head, mm. The shoulder between them is at 45 degrees: the flatter, the more play
-jt_c  = .02;                                                        // each half stays this far from the cut, mm. 0.06 was too loose in the first print
+jt_c  = .03;                                                        // each half stays this far from the cut, mm. Printed: 0.06 was too loose, 0.02 needed a mallet
 jt_b  = .12;                                                        // the same near the bed, for the squashed first layers
 sp    = [43, 39, 2.6];                                              // the plate: half length and half width in inches, thickness in mm
 sp_scr = 8.0;                                                       // its two screws, on the center line, mm from the middle
@@ -483,7 +483,7 @@ module assembled() {
 other = "business";  pose = [s(Lb)+gap,0,0];  turns = [-20,0,20];  move = [0,0,0];  tilt = [0,0,0];  sp_up = 0;  pull = 0;  lift = 0;
 module end_of(far) intersection() { union() children(); translate([far ? s(Lb)-60 : other=="power" ? s(827)-60 : -10,-50,0]) cube([70,100,100]); }
 module diag() rotate(plate_angle) translate([-s(Lb)/2,0,0]) children();
-coup_fits = [.05, .08, .12];  jt_fits = [0, .02, .04];                // the fits to try
+coup_leaf = [.7, .6, .5];  jt_fits = [.03];                            // what to try: thickness of the couplers' springs; clearance of the chassis joint
 function is(name) = part == name;
 if (has(part, "assembly_"))       assembly();
 else if (has(part, "assembled_")) assembled();
@@ -502,9 +502,9 @@ else if (is("joint_test"))      { for (r=[0,1]) translate([(r?1:-1)*11,0,zf]) ro
 // the couplers by themselves: a detachable pair, a bar, and the ends of two chassis with their pads, to screw them to
 else if (is("coupler_test"))    { couplers(gap);  translate([0,29,0]) coupler_bar(gap);
                                   for (i=[0,1]) translate([16,-4+i*26,zf]) rotate([180,0,0]) intersection() { chassis(); translate([-5,-10,-5]) cube([19,20,60]); } }
-// three fits of both, side by side, to find the best one in one print. One dot is the tightest, three the loosest
-else if (is("coupler_fits"))    for (i=[0:2], j=[0,1]) translate([i*26,j*15,0]) coupler_hook(gap, coup_fits[i], i+1);
-else if (is("joint_fits"))      for (i=[0:2], k=[0,1]) translate([i*34+(k?6:-6),0,zf]) rotate([180,0,0]) translate([-s(x_cut),0,0]) difference() {
+// to find the best fit in one print: couplers with three springs, one dot for the firmest, three for the softest; and short pieces of the chassis joint
+else if (is("coupler_fits"))    for (i=[0:2], j=[0,1]) translate([i*26,j*15,0]) coupler_hook(gap, coup_fit, i+1, coup_leaf[i]);
+else if (is("joint_fits"))      for (i=[0:len(jt_fits)-1], k=[0,1]) translate([i*34+(k?6:-6),0,zf]) rotate([180,0,0]) translate([-s(x_cut),0,0]) difference() {
                                   intersection() { chassis_cut(k==1, jt_fits[i]); translate([s(x_cut)-10,-50,-5]) cube([20,100,60]); }
                                   for (n=[0:i]) translate([s(x_cut)+(k?7.5:-7.5),(n-1)*2.5,z_sp+sp[2]-.5]) cylinder(d=1.2, h=1.1, $fn=16); }
 else if (has(part, "interior_") && has(part, "_front")) translate([0,0,-zf]) half(true) the_interior();

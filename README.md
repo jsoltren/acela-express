@@ -17,8 +17,10 @@ The first Acela Express as delivered, 2000 to about 2002: two power cars and six
 - **The nose is sealed.** Its hatch is only engraved.
 - **Decals** for all eight cars of one real train, Trainset 13.
 
-Made for a Bambu X1C in PLA, with the standard **0.4 mm nozzle for every part**. **So far only the chassis joint and the couplers have been test-printed;** both were too loose and have been changed since, see "Couplers." It passes the software checks under "Rebuilding," and the screws, axle clips, and wheels are those of the M3 and Amfleet below.
-Print one truck, one set of wheels, and one pair of couplers first.
+Made for a Bambu X1C in PLA, with the standard **0.4 mm nozzle for every part**. **So far only the chassis joint and the couplers have been test-printed;** both were changed after each of two prints, and **the present fits are not printed yet,** see "Couplers." Everything passes the software checks under "Rebuilding," and the screws, axle clips, and wheels are those of the M3 and Amfleet below.
+Before a whole car, print `plates/Fit_test.3mf`, one truck, and one set of wheels.
+
+**For other projects:** what the test prints taught about clearances, snap catches, and solid parts is in [RESEARCH.md](RESEARCH.md#for-other-projects).
 
 ![The nose of power car 2033](docs/nose.jpg)
 
@@ -118,14 +120,14 @@ A coach is 301 mm long, too long for the shell and a chassis in one piece to lie
 2. Check the plate type. It is set to **Smooth PEI Plate / High Temp Plate** with the bed at 65 °C, for a Garolite (G10) plate; let it warm up for 10 minutes. For another plate, choose it from the list, and for smooth PEI itself put the bed back to 55 °C.
 3. Slice, look at the preview, and print.
 
-- **These plates slice without warnings but have not been printed yet.** One failed part can spoil a whole plate, so print a truck, a set of wheels, and a pair of couplers by themselves first.
+- **These plates slice without warnings but have not been printed yet.** One failed part can spoil a whole plate, so print `plates/Fit_test.3mf`, a truck, and a set of wheels by themselves first.
 - **Colors:** where a whole car is on one plate, everything has one color. In `Acela_plates.3mf`, print the bodies in silver and the chassis plate in dark gray.
 - Set in it, for the 0.4 mm nozzle: "0.12mm Fine" and Arachne walls for everything, 3 walls for the shells, 100% infill for the couplers; outer brims for the chassis, interiors, axles, nose, and pantographs, outer and inner for the shells.
 - **Supports: a single line down the middle of the shell's ceiling,** 6 mm wide, and a little under its four screw blocks. The type is "tree (manual)," which supports only what is marked. Do not change it to "tree (auto)."
   Scrape the screw blocks flat afterwards, because the chassis seats there.
 - To print a part by itself, delete everything else from its plate. Print every part the way its STL lies.
 - If the axles fall out of the trucks, raise `clip_grip` in `shared.scad` by 0.04 at a time; if they are hard to push in, lower it.
-- `python3 plates/make_plates.py` rebuilds both projects from the STLs. It needs NumPy, and stops if parts come too close to each other or to the edge.
+- `python3 plates/make_plates.py` rebuilds both projects and the two test plates from the STLs. It needs NumPy, and stops if parts come too close to each other or to the edge.
 
 ## Couplers
 ![Bars in three lengths, a coupled pair of detachable couplers, and a pair apart](docs/couplers.jpg)
@@ -149,20 +151,20 @@ These are from the software check, with the cars just not touching; allow a litt
 `openscad -o bar.stl -D 'part="coupler_bar"' -D gap=9 acela.scad`.
 
 **Both kinds are 6 mm tall** and lie with a wide flat face against the pad under the car. The screw heads sink into them from below.
-- **The detachable ones** hold with two T-shaped tabs, side by side, in slots of the same shape, and **click together:** at the end of each slot is a thin spring with a ridge, which drops into a groove in the tip of the tab. One car can ride 0.5 mm higher than the other, lean 3 degrees, or pitch 4 degrees.
-- **To take them apart,** hold one car down and lift the other. It should take about 10 N, the weight of 1 kg. To couple, press down until it clicks.
+- **The detachable ones** hold with two T-shaped tabs, side by side, in slots of the same shape, and **click together:** at the end of each slot is a thin spring with a ridge, which drops into a groove in the tip of the tab. One car can ride 0.5 mm higher than the other, lean 7 degrees, or pitch 7 degrees.
+- **To take them apart,** hold one car down and lift the other. It is meant to be easy for a child: about 3 N, the weight of 300 g. To couple, press down until it clicks.
 - **Print them solid.** In the projects they are set to 100% infill. If you print an STL by itself, set that too, with the rectilinear pattern.
 - **Put the sunk side down,** with the numbers and the wide holes for the screw heads facing the track. Two halves only fit when both are this way around.
-- **Find your fit first:** `plates/Fit_test.3mf` has three pairs of couplers and three short chassis joints, each with a different clearance, 1.5 h and 18 g. They are marked with dots: **one is the tightest, three the loosest.** Put the numbers of the best ones into the files:
+- **Find your fit first:** `plates/Fit_test.3mf`, 56 minutes and 10 g, has three pairs of couplers that differ only in their springs, and a short piece of the chassis joint. The dots on the couplers tell which is which. They mean something else than on the `Fit_test.3mf` of December 31, 2026, where they stood for clearances. Put the number of the best one into `leaf_t` in `shared.scad`:
 
-  | Dots | Couplers, `coup_fit` in `shared.scad` | Chassis joint, `jt_c` in `acela.scad` |
+  | Dots | Spring, `leaf_t` | To pull apart, about |
   |---|---|---|
-  | 1 | 0.05 | 0 |
-  | **2**, now in the files | 0.08 | 0.02 |
-  | 3 | 0.12 | 0.04 |
+  | 1, firmest | 0.7 mm | 5 N |
+  | **2**, now in the files | 0.6 mm | 3 N |
+  | 3, softest | 0.5 mm | 2 N |
 
 - `plates/Joint_test.3mf` has one pair at the present fit, a bar, and two pieces of chassis with pads to screw them to.
-- If they come apart too easily or are too hard to take apart, change the depth of the groove, the first number of `catch_g` in `shared.scad`, by 0.05. Export the `coupler_hook` files again after any change.
+- If the tabs themselves are tight in the slots, even without the click, raise `coup_fit` by 0.03. Export the `coupler_hook` files again after any change.
 
 ## Putting it together
 **Coaches.** The front is the restroom end, with the extra narrow windows on one side.
@@ -177,10 +179,11 @@ These are from the software check, with the cars just not touching; allow a litt
 ![The two-piece chassis, upside down: fingers that interlock, and the plate that goes over them](docs/joint.jpg)
 
 **The two-piece chassis.** The fingers carry the load; the plate only keeps them from sliding apart again. No screws are needed.
-**Try the joint first:** `plates/Joint_test.3mf` has the ends of the two halves and the plate, cut from the real parts (`stl/joint_test.stl`), and next to them the couplers (`stl/coupler_test.stl`). 54 minutes, 13 g.
+
+**Try the joint first.** The quickest way is the short piece on `plates/Fit_test.3mf`. It should go together by hand, without a mallet. `plates/Joint_test.3mf` has the ends of the two halves and the plate, cut from the real parts (`stl/joint_test.stl`), and next to them the couplers (`stl/coupler_test.stl`). 54 minutes, 13 g.
 
 1. Cut the brim out from between the fingers, and scrape their bottom edges, which were on the bed.
-2. Try it dry. Lay one half upside down on a flat surface and press the other down into it from above. If it is too tight, scrape the fingers, or raise `jt_c` in `acela.scad` by 0.02 and export the halves again.
+2. Try it dry. Lay one half upside down on a flat surface and press the other down into it from above. If it is too tight, scrape the fingers, or raise `jt_c` in `acela.scad` by 0.01 and export the halves again.
 3. Put glue on the fingers, press the halves together on the flat surface, and glue `splice` into its recess, countersinks up. Leave it lying flat until the glue is hard.
 4. To be able to take it apart, leave out the glue and use two M2 x 6 screws through the plate. That is weaker than glue: RESEARCH.md has the figures.
 
@@ -246,8 +249,8 @@ The data sheet shows only one side of the First, Cafe, and End cars. The other s
 
 It needs OpenSCAD, NumPy, and SciPy. It checks:
 - **Meshes:** every file is read back and must be closed, with no open or non-manifold edges and the right number of solids. PrusaSlicer gives a second opinion if it is installed. Parts must fit the bed, and the assembled cars must have the published size.
-- **Fit, for all five types of car:** shell, chassis, and interior do not touch when assembled, nor on the way in. Trucks swing 12 degrees each way with printed and bought wheels. Axles turn freely. Screw heads reach their seats. The nose and both pantographs go on. The halves of the two-piece chassis slide together, grip within 0.1 mm when pulled, fit their plate and screws, and make up the whole one.
-- **Couplers:** two coupled cars, on curves and S-curves of the radii above, for every length; the couplers swing 15 degrees without touching the chassis, or the trucks when those turn 12 degrees. The two halves of the detachable one slide together, have the play given above, grip within 0.12 mm when pulled, and catch within 0.8 mm when lifted.
+- **Fit, for all five types of car:** shell, chassis, and interior do not touch when assembled, nor on the way in. Trucks swing 12 degrees each way with printed and bought wheels. Axles turn freely. Screw heads reach their seats. The nose and both pantographs go on. The halves of the two-piece chassis slide together, grip within 0.12 mm when pulled, fit their plate and screws, and make up the whole one.
+- **Couplers:** two coupled cars, on curves and S-curves of the radii above, for every length; the couplers swing 15 degrees without touching the chassis, or the trucks when those turn 12 degrees. The two halves of the detachable one slide together, have the play given above, grip within 0.2 mm when pulled, and catch within 0.8 mm when lifted.
 - **Controls:** cases that must collide, to show that the checks can fail.
 
 `tools/check_gcode.py` lists the long bridges in a sliced plate and weighs its supports.
